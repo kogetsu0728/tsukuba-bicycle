@@ -1,0 +1,23 @@
+[project]
+name = "tsukuba-bicycle"
+version = "0.1.0"
+description = "A Flask caution map app for posting bicycle route warnings."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "flask>=3.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-playwright>=0.5.0",
+    "ruff>=0.8.0",
+]
+
+[tool.ruff]
+line-length = 88
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

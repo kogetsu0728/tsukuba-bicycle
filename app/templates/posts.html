@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}投稿一覧 - 注意マップ{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <h1>投稿一覧</h1>
+    <a class="button" href="{{ url_for('pages.post_new') }}">新しく投稿する</a>
+  </section>
+  <div id="posts-list" class="posts-list" data-posts-url="{{ url_for('api.posts') }}"></div>
+  <p id="posts-message" class="message"></p>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    const list = document.querySelector("#posts-list");
+    const message = document.querySelector("#posts-message");
+
+    async function loadPosts() {
+      const response = await fetch(list.dataset.postsUrl);
+      const posts = await response.json();
+
+      if (posts.length === 0) {
+        message.textContent = "投稿はまだありません。";
+        return;
+      }
+
+      list.innerHTML = posts.map((post) => `
+        <article class="post-card">
+          <h2><a href="/posts/${post.id}">${post.body}</a></h2>
+          <p>${post.posted_at}</p>
+          <p>${post.cautions.join(", ")}</p>
+          <p>写真: ${post.photos.length}枚</p>
+        </article>
+      `).join("");
+    }
+
+    loadPosts().catch(() => {
+      message.textContent = "投稿を読み込めませんでした。";
+    });
+  </script>
+{% endblock %}

@@ -97,6 +97,84 @@ button {
   border-radius: 8px;
 }
 
+.caution-marker {
+  position: relative;
+  width: 42px;
+  height: 54px;
+  background: transparent;
+}
+
+.caution-marker-pin {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 32px;
+  height: 32px;
+  background: var(--marker-color);
+  border: 4px solid #ffffff;
+  border-radius: 50% 50% 50% 0;
+  box-shadow: 0 3px 9px rgb(0 0 0 / 35%);
+  transform: rotate(-45deg);
+}
+
+.caution-marker-dot {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  z-index: 1;
+  width: 11px;
+  height: 11px;
+  background: #ffffff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.caution-puddle {
+  --marker-color: #1f78b4;
+}
+
+.caution-closed {
+  --marker-color: #d62828;
+}
+
+.caution-work {
+  --marker-color: #f59e0b;
+}
+
+.caution-bump {
+  --marker-color: #7c3aed;
+}
+
+.caution-slippery {
+  --marker-color: #00897b;
+}
+
+.caution-default {
+  --marker-color: #4b5563;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 12px;
+  color: #374151;
+  font-size: 14px;
+}
+
+.map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  background: var(--marker-color);
+  border-radius: 50%;
+}
+
 .form {
   display: grid;
   gap: 18px;

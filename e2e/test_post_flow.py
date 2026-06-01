@@ -9,3 +9,6 @@ def test_post_flow(page, live_server):
 
     page.get_by_text("水たまりがあります").wait_for()
     assert page.get_by_text("水たまり", exact=True).is_visible()
+
+    page.get_by_role("link", name="地図", exact=True).click()
+    page.locator(".caution-marker.caution-puddle").wait_for()

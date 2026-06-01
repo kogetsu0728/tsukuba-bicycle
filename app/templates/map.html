@@ -8,12 +8,22 @@
     <a class="button" href="{{ url_for('pages.post_new') }}">新しく投稿する</a>
   </section>
   <div id="map" class="map" data-posts-url="{{ url_for('api.posts') }}"></div>
-  <div class="map-legend" aria-label="注意種別の色">
-    <span><span class="legend-color caution-puddle"></span>水たまり</span>
-    <span><span class="legend-color caution-closed"></span>通行止め</span>
-    <span><span class="legend-color caution-work"></span>工事中</span>
-    <span><span class="legend-color caution-bump"></span>段差</span>
-    <span><span class="legend-color caution-slippery"></span>滑りやすい</span>
+  <div class="map-legend" aria-label="注意種別フィルター">
+    <button class="legend-item" type="button" data-caution="水たまり">
+      <span class="legend-color caution-puddle"></span>水たまり
+    </button>
+    <button class="legend-item" type="button" data-caution="通行止め">
+      <span class="legend-color caution-closed"></span>通行止め
+    </button>
+    <button class="legend-item" type="button" data-caution="工事中">
+      <span class="legend-color caution-work"></span>工事中
+    </button>
+    <button class="legend-item" type="button" data-caution="段差">
+      <span class="legend-color caution-bump"></span>段差
+    </button>
+    <button class="legend-item" type="button" data-caution="滑りやすい">
+      <span class="legend-color caution-slippery"></span>滑りやすい
+    </button>
   </div>
   <p id="map-message" class="message"></p>
 {% endblock %}

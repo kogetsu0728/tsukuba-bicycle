@@ -158,14 +158,26 @@ button {
   flex-wrap: wrap;
   gap: 10px 16px;
   margin-top: 12px;
-  color: #374151;
   font-size: 14px;
 }
 
-.map-legend span {
+.legend-item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 28px;
+  padding: 3px 6px;
+  color: #374151;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.legend-item:hover,
+.legend-item.is-active {
+  color: #1f2933;
+  background: #ffffff;
+  border-color: #b7c0b2;
 }
 
 .legend-color {

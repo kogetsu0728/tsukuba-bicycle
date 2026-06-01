@@ -10,16 +10,24 @@ function setMessage(message) {
   formMessage.textContent = message;
 }
 
+function createCautionCheckbox(cautionType) {
+  const label = document.createElement("label");
+  label.className = "checkbox-item";
+
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.name = "caution_type_ids[]";
+  input.value = cautionType.id;
+
+  label.append(input, cautionType.name);
+  return label;
+}
+
 async function loadCautionTypes() {
   const response = await fetch(form.dataset.cautionTypesUrl);
   const cautionTypes = await response.json();
 
-  cautionTypesElement.innerHTML = cautionTypes.map((cautionType) => `
-    <label class="checkbox-item">
-      <input type="checkbox" name="caution_type_ids[]" value="${cautionType.id}">
-      ${cautionType.name}
-    </label>
-  `).join("");
+  cautionTypesElement.replaceChildren(...cautionTypes.map(createCautionCheckbox));
 }
 
 function setTestLocation() {

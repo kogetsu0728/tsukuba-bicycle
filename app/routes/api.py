@@ -12,28 +12,17 @@ bp = Blueprint("api", __name__, url_prefix="/api")
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 
 
-def row_to_post(row):
-    db = get_db()
-    caution_rows = db.execute(
-        """
-        SELECT caution_types.name
-        FROM caution_types
-        JOIN post_cautions
-          ON caution_types.id = post_cautions.caution_type_id
-        WHERE post_cautions.post_id = ?
-        ORDER BY caution_types.id
-        """,
-        (row["id"],),
-    ).fetchall()
-    photo_rows = db.execute(
-        """
-        SELECT image_path
-        FROM post_photos
-        WHERE post_id = ?
-        ORDER BY display_order, id
-        """,
-        (row["id"],),
-    ).fetchall()
+def posts_to_json(rows):
+    post_ids = [row["id"] for row in rows]
+    cautions_by_post_id = fetch_cautions_by_post_id(post_ids)
+    photos_by_post_id = fetch_photos_by_post_id(post_ids)
+
+    return [row_to_post(row, cautions_by_post_id, photos_by_post_id) for row in rows]
+
+
+def row_to_post(row, cautions_by_post_id=None, photos_by_post_id=None):
+    cautions_by_post_id = cautions_by_post_id or {}
+    photos_by_post_id = photos_by_post_id or {}
 
     return {
         "id": row["id"],
@@ -41,9 +30,168 @@ def row_to_post(row):
         "posted_at": row["posted_at"],
         "latitude": row["latitude"],
         "longitude": row["longitude"],
-        "cautions": [caution["name"] for caution in caution_rows],
-        "photos": [photo["image_path"] for photo in photo_rows],
+        "cautions": cautions_by_post_id.get(row["id"], []),
+        "photos": photos_by_post_id.get(row["id"], []),
     }
+
+
+def placeholders(values):
+    return ",".join("?" for _ in values)
+
+
+def fetch_cautions_by_post_id(post_ids):
+    if not post_ids:
+        return {}
+
+    rows = (
+        get_db()
+        .execute(
+            """
+        SELECT post_cautions.post_id, caution_types.name
+        FROM caution_types
+        JOIN post_cautions
+          ON caution_types.id = post_cautions.caution_type_id
+        WHERE post_cautions.post_id IN ({post_id_placeholders})
+        ORDER BY post_cautions.post_id, caution_types.id
+        """.format(post_id_placeholders=placeholders(post_ids)),
+            post_ids,
+        )
+        .fetchall()
+    )
+
+    cautions_by_post_id = {}
+    for row in rows:
+        cautions_by_post_id.setdefault(row["post_id"], []).append(row["name"])
+
+    return cautions_by_post_id
+
+
+def fetch_photos_by_post_id(post_ids):
+    if not post_ids:
+        return {}
+
+    rows = (
+        get_db()
+        .execute(
+            """
+        SELECT post_id, image_path
+        FROM post_photos
+        WHERE post_id IN ({post_id_placeholders})
+        ORDER BY post_id, display_order, id
+        """.format(post_id_placeholders=placeholders(post_ids)),
+            post_ids,
+        )
+        .fetchall()
+    )
+
+    photos_by_post_id = {}
+    for row in rows:
+        photos_by_post_id.setdefault(row["post_id"], []).append(row["image_path"])
+
+    return photos_by_post_id
+
+
+def load_post(post_id):
+    row = get_db().execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
+
+    if row is None:
+        return None
+
+    return posts_to_json([row])[0]
+
+
+def find_existing_caution_ids(caution_ids):
+    rows = (
+        get_db()
+        .execute(
+            """
+        SELECT id
+        FROM caution_types
+        WHERE id IN ({caution_id_placeholders})
+        """.format(caution_id_placeholders=placeholders(caution_ids)),
+            caution_ids,
+        )
+        .fetchall()
+    )
+
+    return {row["id"] for row in rows}
+
+
+def validate_caution_ids(caution_type_ids):
+    try:
+        caution_ids = [int(caution_id) for caution_id in caution_type_ids]
+    except ValueError:
+        raise ValueError("caution_type_ids[] must be numbers") from None
+
+    if find_existing_caution_ids(caution_ids) != set(caution_ids):
+        raise ValueError("unknown caution_type_ids[]")
+
+    return sorted(set(caution_ids))
+
+
+def save_photos(photos):
+    saved_photo_paths = []
+
+    for photo in photos:
+        if not photo or not photo.filename:
+            continue
+        if not allowed_file(photo.filename):
+            raise ValueError("unsupported photo file type")
+        saved_photo_paths.append(save_photo(photo))
+
+    return saved_photo_paths
+
+
+def insert_post(body, latitude, longitude, caution_ids, photo_paths):
+    db = get_db()
+    posted_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    cursor = db.execute(
+        """
+        INSERT INTO posts (body, posted_at, latitude, longitude)
+        VALUES (?, ?, ?, ?)
+        """,
+        (body, posted_at, latitude, longitude),
+    )
+    post_id = cursor.lastrowid
+
+    for caution_id in caution_ids:
+        db.execute(
+            """
+            INSERT INTO post_cautions (post_id, caution_type_id)
+            VALUES (?, ?)
+            """,
+            (post_id, caution_id),
+        )
+
+    for display_order, image_path in enumerate(photo_paths):
+        db.execute(
+            """
+            INSERT INTO post_photos (post_id, image_path, display_order)
+            VALUES (?, ?, ?)
+            """,
+            (post_id, image_path, display_order),
+        )
+
+    db.commit()
+    return post_id
+
+
+def parse_post_form():
+    body = request.form.get("body", "").strip()
+    caution_type_ids = request.form.getlist("caution_type_ids[]")
+
+    if not body:
+        raise ValueError("body is required")
+
+    if not caution_type_ids:
+        raise ValueError("caution_type_ids[] is required")
+
+    latitude = parse_float(request.form.get("latitude"), "latitude")
+    longitude = parse_float(request.form.get("longitude"), "longitude")
+    caution_ids = validate_caution_ids(caution_type_ids)
+    photo_paths = save_photos(request.files.getlist("photos[]"))
+
+    return body, latitude, longitude, caution_ids, photo_paths
 
 
 def allowed_file(filename):
@@ -80,89 +228,25 @@ def posts():
         .execute("SELECT * FROM posts ORDER BY posted_at DESC, id DESC")
         .fetchall()
     )
-    return jsonify([row_to_post(row) for row in rows])
+    return jsonify(posts_to_json(rows))
 
 
 @bp.get("/posts/<int:post_id>")
 def post_detail(post_id):
-    row = get_db().execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
+    post = load_post(post_id)
 
-    if row is None:
+    if post is None:
         return jsonify({"error": "post not found"}), 404
 
-    return jsonify(row_to_post(row))
+    return jsonify(post)
 
 
 @bp.post("/posts")
 def create_post():
-    body = request.form.get("body", "").strip()
-    caution_type_ids = request.form.getlist("caution_type_ids[]")
-    photos = request.files.getlist("photos[]")
-
-    if not body:
-        return jsonify({"error": "body is required"}), 400
-
-    if not caution_type_ids:
-        return jsonify({"error": "caution_type_ids[] is required"}), 400
-
     try:
-        latitude = parse_float(request.form.get("latitude"), "latitude")
-        longitude = parse_float(request.form.get("longitude"), "longitude")
-        caution_ids = [int(caution_id) for caution_id in caution_type_ids]
+        body, latitude, longitude, caution_ids, photo_paths = parse_post_form()
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
 
-    db = get_db()
-    existing_cautions = db.execute(
-        f"""
-        SELECT id
-        FROM caution_types
-        WHERE id IN ({",".join("?" for _ in caution_ids)})
-        """,
-        caution_ids,
-    ).fetchall()
-    existing_caution_ids = {row["id"] for row in existing_cautions}
-
-    if existing_caution_ids != set(caution_ids):
-        return jsonify({"error": "unknown caution_type_ids[]"}), 400
-
-    saved_photo_paths = []
-    for photo in photos:
-        if not photo or not photo.filename:
-            continue
-        if not allowed_file(photo.filename):
-            return jsonify({"error": "unsupported photo file type"}), 400
-        saved_photo_paths.append(save_photo(photo))
-
-    posted_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    cursor = db.execute(
-        """
-        INSERT INTO posts (body, posted_at, latitude, longitude)
-        VALUES (?, ?, ?, ?)
-        """,
-        (body, posted_at, latitude, longitude),
-    )
-    post_id = cursor.lastrowid
-
-    for caution_id in sorted(set(caution_ids)):
-        db.execute(
-            """
-            INSERT INTO post_cautions (post_id, caution_type_id)
-            VALUES (?, ?)
-            """,
-            (post_id, caution_id),
-        )
-
-    for display_order, image_path in enumerate(saved_photo_paths):
-        db.execute(
-            """
-            INSERT INTO post_photos (post_id, image_path, display_order)
-            VALUES (?, ?, ?)
-            """,
-            (post_id, image_path, display_order),
-        )
-
-    db.commit()
-
-    row = db.execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
-    return jsonify(row_to_post(row)), 201
+    post_id = insert_post(body, latitude, longitude, caution_ids, photo_paths)
+    return jsonify(load_post(post_id)), 201

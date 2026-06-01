@@ -21,6 +21,15 @@ let allPosts = [];
 let selectedCaution = "";
 let markersLayer = L.layerGroup().addTo(map);
 
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
 function markerClassName(post) {
   const firstCaution = post.cautions[0];
   return cautionClassNames[firstCaution] || "caution-default";
@@ -65,8 +74,8 @@ function renderPosts() {
       icon: createMarkerIcon(post),
     }).addTo(markersLayer);
     marker.bindPopup(`
-      <strong>${post.cautions.join(", ")}</strong>
-      <p>${post.body}</p>
+      <strong>${escapeHtml(post.cautions.join(", "))}</strong>
+      <p>${escapeHtml(post.body)}</p>
       <a href="/posts/${post.id}">詳細を見る</a>
     `);
     markers.push(marker);

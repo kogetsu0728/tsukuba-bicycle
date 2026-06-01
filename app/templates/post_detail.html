@@ -12,35 +12,5 @@
 {% endblock %}
 
 {% block scripts %}
-  <script>
-    const detail = document.querySelector("#post-detail");
-    const message = document.querySelector("#detail-message");
-
-    async function loadPost() {
-      const response = await fetch(detail.dataset.postUrl);
-
-      if (response.status === 404) {
-        message.textContent = "投稿が見つかりません。";
-        return;
-      }
-
-      const post = await response.json();
-      const photos = post.photos.map((photo) => `
-        <img class="post-photo" src="${photo}" alt="投稿写真">
-      `).join("");
-
-      detail.innerHTML = `
-        <p class="post-date">${post.posted_at}</p>
-        <p class="post-body">${post.body}</p>
-        <p>注意種別: ${post.cautions.join(", ")}</p>
-        <p>緯度: ${post.latitude}</p>
-        <p>経度: ${post.longitude}</p>
-        <div class="photo-grid">${photos}</div>
-      `;
-    }
-
-    loadPost().catch(() => {
-      message.textContent = "投稿を読み込めませんでした。";
-    });
-  </script>
+  <script src="{{ url_for('static', filename='js/post_detail.js') }}"></script>
 {% endblock %}

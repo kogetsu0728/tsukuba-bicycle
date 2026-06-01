@@ -12,31 +12,5 @@
 {% endblock %}
 
 {% block scripts %}
-  <script>
-    const list = document.querySelector("#posts-list");
-    const message = document.querySelector("#posts-message");
-
-    async function loadPosts() {
-      const response = await fetch(list.dataset.postsUrl);
-      const posts = await response.json();
-
-      if (posts.length === 0) {
-        message.textContent = "投稿はまだありません。";
-        return;
-      }
-
-      list.innerHTML = posts.map((post) => `
-        <article class="post-card">
-          <h2><a href="/posts/${post.id}">${post.body}</a></h2>
-          <p>${post.posted_at}</p>
-          <p>${post.cautions.join(", ")}</p>
-          <p>写真: ${post.photos.length}枚</p>
-        </article>
-      `).join("");
-    }
-
-    loadPosts().catch(() => {
-      message.textContent = "投稿を読み込めませんでした。";
-    });
-  </script>
+  <script src="{{ url_for('static', filename='js/posts.js') }}"></script>
 {% endblock %}

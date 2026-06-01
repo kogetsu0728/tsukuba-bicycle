@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}投稿 - 注意マップ{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <h1>投稿</h1>
+    <a class="button button-secondary" href="{{ url_for('pages.map_page') }}">地図へ戻る</a>
+  </section>
+
+  <form
+    id="post-form"
+    class="form"
+    data-caution-types-url="{{ url_for('api.caution_types') }}"
+    data-posts-url="{{ url_for('api.create_post') }}"
+    data-posts-page-url="{{ url_for('pages.posts') }}"
+  >
+    <label>
+      本文
+      <textarea name="body" rows="5" required></textarea>
+    </label>
+
+    <fieldset>
+      <legend>注意種別</legend>
+      <div id="caution-types" class="checkbox-list"></div>
+    </fieldset>
+
+    <div class="form-grid">
+      <label>
+        緯度
+        <input id="latitude" name="latitude" type="number" step="any" required>
+      </label>
+      <label>
+        経度
+        <input id="longitude" name="longitude" type="number" step="any" required>
+      </label>
+    </div>
+
+    <div class="button-row">
+      <button type="button" id="get-location-button">現在地を取得</button>
+      <button type="button" id="use-test-location-button">固定座標を使う</button>
+    </div>
+
+    <label>
+      写真
+      <input name="photos[]" type="file" accept=".jpg,.jpeg,.png,.gif,.webp" multiple>
+    </label>
+
+    <button type="submit">投稿する</button>
+    <p id="form-message" class="message"></p>
+  </form>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/post_form.js') }}"></script>
+{% endblock %}

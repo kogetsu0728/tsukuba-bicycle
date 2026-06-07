@@ -7,15 +7,6 @@
 - HTMLからJavaScriptへURLを渡す方法
 - 地図上へ投稿のピンを表示する仕組み
 
-## 最初に知る言葉
-
-- **ルーティング（routing）**: URLと、実行するPython関数を対応させること
-- **デコレーター（decorator）**: 関数の直前に`@`で書き、関数へ設定を追加する仕組み
-- **テンプレート継承**: 共通HTMLを親として再利用し、画面固有部分だけを書く方法
-- **属性（attribute）**: HTML要素へ追加する設定値。`id`や`data-posts-url`など
-- **Blueprint（ブループリント）**: 関連するURL処理を部品としてまとめるFlaskの仕組み
-- **Leaflet（リーフレット）**: ブラウザへ地図やピンを表示するJavaScriptライブラリ
-
 ## 1. Flaskアプリを組み立てる
 
 [`app/__init__.py`](../../app/__init__.py)の`create_app()`が最初の中心です。
@@ -26,8 +17,8 @@ create_app()
   |- DBと画像保存先を設定する
   |- 必要なディレクトリを作る
   |- DBの終了処理とターミナル用コマンドを登録する
-  |- pages Blueprintを登録する
-  `- api Blueprintを登録する
+  |- HTML画面用のURL処理を登録する
+  `- JSON API用のURL処理を登録する
 ```
 
 関連するURL処理をまとめ、あとからFlaskアプリへ登録する部品を
@@ -36,6 +27,7 @@ HTML画面用の`pages`とJSON用の`api`に分けています。
 
 ## 2. URLからテンプレートへ
 
+URLと、実行するPython関数を対応させることを**ルーティング（routing）**と呼びます。
 ブラウザが`GET /`を送ると、[`app/routes/pages.py`](../../app/routes/pages.py)の
 次の関数が選ばれます。
 
@@ -47,11 +39,16 @@ def map_page():
 
 関数へ追加設定を付けるPythonの仕組みを**デコレーター（decorator）**と呼びます。
 `@bp.get("/")`は「GETで`/`へ来たら、この関数を使う」という設定です。
+`render_template("map.html")`は、テンプレートを読み込んでHTMLを作り、ブラウザへ返します。
 
 ## 3. テンプレート継承
 
+共通HTMLを親として再利用し、画面固有部分だけを書く方法を**テンプレート継承**と
+呼びます。
 [`map.html`](../../app/templates/map.html)は
 [`base.html`](../../app/templates/base.html)を継承します。
+この画面では、ブラウザへ地図やピンを表示するJavaScriptライブラリの
+**Leaflet（リーフレット）**も読み込みます。
 
 ```text
 base.html
@@ -67,7 +64,8 @@ map.html
 
 Flaskが標準で利用するテンプレート処理ツールを**Jinja（ジンジャ）**と呼びます。
 Jinjaの`{% block content %}`は、子テンプレートが内容を差し込む場所です。
-`url_for()`を使うと、URLを文字列で重複して書かずに生成できます。
+`url_for()`は、登録したPython関数の名前からURLを組み立てるFlaskの関数です。
+URLを複数ファイルへ直接書く方法と比べ、URLを変更したときの修正漏れを減らせます。
 
 ## 4. HTMLからJavaScriptへ
 
@@ -81,6 +79,7 @@ HTML要素へ独自の情報を持たせる仕組みを**`data-*`属性**と呼�
 [`map.js`](../../app/static/js/map.js)は`mapElement.dataset.postsUrl`で値を読み取ります。
 これにより、
 Flaskが作ったAPIのURLをJavaScriptへ安全に渡せます。
+HTMLの`data-posts-url`は、JavaScriptでは`dataset.postsUrl`という名前で読み取ります。
 
 ## 5. APIからピンを表示する
 
@@ -108,6 +107,11 @@ loadPosts()
 `selectedCaution`へ保存し、`renderPosts()`をもう一度呼びます。
 DBやAPIへ再問い合わせず、すでに取得した`allPosts`を絞り込みます。
 
+ここまでをまとめると、地図画面は次の2段階で作られます。
+
+1. FlaskがHTMLを返す
+2. ブラウザのJavaScriptがAPIから投稿を取得し、Leafletでピンを追加する
+
 ## 演習: 地図画面の見出しを変更する
 
 [`app/templates/map.html`](../../app/templates/map.html)の`<h1>地図</h1>`を
@@ -134,6 +138,6 @@ DBやAPIへ再問い合わせず、すでに取得した`allPosts`を絞り込�
 
 - [Flask: Blueprint（英語）](https://flask.palletsprojects.com/en/stable/blueprints/)
 - [Flask: テンプレート（英語）](https://flask.palletsprojects.com/en/stable/templating/)
-- [MDN: `data-*`属性（日本語）](https://developer.mozilla.org/ja/docs/Learn_web_development/Howto/Solve_HTML_problems/Use_data_attributes)
+- [MDN: `data-*`属性（日本語）](https://developer.mozilla.org/ja/docs/Web/HTML/How_to/Use_data_attributes)
 
 [前へ](03-project-structure.md) | [次へ: 投稿処理の流れ](05-post-flow.md)

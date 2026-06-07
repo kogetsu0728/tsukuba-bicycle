@@ -13,54 +13,28 @@
 - **クローン（clone）**: GitHubなどにあるリポジトリを手元へ複製すること
 - **依存関係（dependency）**: このアプリを動かすために必要な外部ライブラリ
 - **仮想環境（virtual environment）**: プロジェクトごとにPythonライブラリを分ける場所
-- **同期（sync）**: 設定ファイルに合わせて仮想環境のライブラリをそろえること
 - **DB**: データベース（database）の略。投稿などのデータを保存する仕組み
-- **E2Eテスト**: 画面操作からデータ保存まで、アプリ全体を通して確認するテスト
-- **OS**: Operating Systemの略。Windows、macOS、Linuxなど、コンピューターの基本ソフト
-- **Flask（フラスク）**: PythonでWebアプリを作るための土台となるライブラリ
-- **pytest（パイテスト）**: Pythonのテストを実行し、結果を表示するツール
-- **Playwright（プレイライト）**: ブラウザを自動操作するツール
-- **API**: プログラム同士が決められた方法で情報を交換する窓口
 
-## 1. リポジトリを取得する
+## 1. ターミナルを開く
 
-GitHubにあるプロジェクトを手元へ複製します。この操作を**クローン（clone）**と
-呼びます。
+ターミナルは、文字でコンピューターに命令を出す画面です。入力する一行の命令を
+**コマンド**と呼びます。macOSやLinuxでは「ターミナル」、Windowsでは
+「PowerShell」を開きます。
 
-```bash
-git clone https://github.com/kogetsu0728/tsukuba-bicycle.git
-cd tsukuba-bicycle
-```
-
-すでにリポジトリを取得済みの場合、`git clone`は不要です。
-
-## 2. ターミナルとは
-
-ターミナルは、文字でコンピューターに命令を出す画面です。
-入力する一行の命令を**コマンド**と呼びます。
-
-まず、プロジェクトのルートディレクトリへ移動します。
-
-```bash
-cd /path/to/tsukuba-bicycle
-```
-
-現在いる場所は次のコマンドで確認できます。
-
-```bash
-pwd
-```
-
-WindowsのPowerShellでは、`pwd`の代わりに`Get-Location`も使えます。
-[`README.md`](../../README.md)、[`app/`](../../app/)、
-[`pyproject.toml`](../../pyproject.toml)が見える場所がルートです。
-
-## 3. 必要なソフトウェア
+## 2. 必要なソフトウェアを確認する
 
 - Git: ソースコードの変更履歴を管理する
 - Python 3.11以上: Pythonコードを実行する
 - uv: Python本体、ライブラリ、コマンド実行を管理する
 - Webブラウザ: 画面を確認する
+
+まだインストールしていない場合は、各公式サイトの手順に従ってください。
+
+- [Gitのインストール](https://git-scm.com/downloads)
+- [uvのインストール（英語）](https://docs.astral.sh/uv/getting-started/installation/)
+
+学校や職場の端末ではインストール権限が制限されていることがあります。その場合は
+端末の管理者へ確認してください。
 
 バージョンは次のように確認します。
 
@@ -73,10 +47,39 @@ uv --version
 `command not found`と表示された場合は、そのソフトウェアが未導入か、
 ターミナルがコマンドを探す場所の一覧である**PATH（パス）**から見つけられない状態です。
 
+## 3. リポジトリを取得する
+
+GitHubにあるプロジェクトを手元へ複製します。この操作を**クローン（clone）**と
+呼びます。
+
+```bash
+git clone git@github.com:kogetsu0728/tsukuba-bicycle.git
+cd tsukuba-bicycle
+```
+
+1行目が複製、2行目が複製したディレクトリへの移動です。すでに取得済みの場合、
+`git clone`は実行せず、`cd`だけでプロジェクトへ移動します。
+
+このURLは**SSH**という認証方式を使います。初めて使う場合は、先に
+[GitHubへSSH接続する手順（日本語）](https://docs.github.com/ja/authentication/connecting-to-github-with-ssh)
+に従ってSSH鍵をGitHubへ登録してください。
+
+現在いる場所は次のコマンドで確認できます。
+
+```bash
+pwd
+```
+
+WindowsのPowerShellでは、`pwd`の代わりに`Get-Location`も使えます。
+[`README.md`](../../README.md)、[`app/`](../../app/)、
+[`pyproject.toml`](../../pyproject.toml)が見える場所が、プロジェクトの一番上である
+**ルートディレクトリ**です。以降のコマンドは、特に説明がない限りここで実行します。
+
 ## 4. 依存関係を準備する
 
 外部ライブラリとは、自分たちで一から作らずに利用する、ほかの開発者が公開した
-プログラムです。このプロジェクトが使うFlaskやpytestは
+プログラムです。このプロジェクトが使う、Webアプリ作成用のFlaskや
+自動テスト用のpytestは
 [`pyproject.toml`](../../pyproject.toml)に書かれています。
 次のコマンドは、その内容と[`uv.lock`](../../uv.lock)に従って必要なライブラリを
 準備します。
@@ -89,16 +92,24 @@ uv sync
 通常、ライブラリはプロジェクト内の仮想環境`.venv/`に入ります。
 `.venv/`を手で編集する必要はありません。
 
-画面操作からデータ保存までを確認するE2Eテスト用ブラウザも準備します。
+アプリを起動するだけなら、ここまでで十分です。画面操作からデータ保存まで、端から端を
+自動で確認するE2E（End-to-End）テストも実行する場合は、ブラウザ自動操作ツール
+Playwright用のテストブラウザを追加で準備します。
 
 ```bash
 uv run playwright install chromium
 ```
 
-OSによってPlaywrightのブラウザを導入できない場合でも、Google Chromeが
+利用しているWindows、macOS、Linuxの種類によってテストブラウザを導入できない
+場合でも、Google Chromeが
 入っていれば[`./scripts/check.sh`](../../scripts/check.sh)がChromeを使用します。
 
 ## 5. DBを初期化する
+
+ここでの**初期化**は、DBをアプリが使い始められる状態に作り直すことです。
+**注意:** この操作はDBのテーブルを作り直します。すでに投稿データがある場合は
+消えるため、初回セットアップ時、またはデータを消してよいと確認できた場合だけ
+実行してください。
 
 ```bash
 uv run flask --app app init-db
@@ -106,7 +117,7 @@ uv run flask --app app init-db
 
 このコマンドは[`app/schema.sql`](../../app/schema.sql)を読み込み、
 `instance/app.sqlite`を作ります。
-初期化すると既存テーブルを作り直すため、開発中の投稿データは消えます。
+成功すると`Initialized the database.`と表示されます。
 
 ## 6. 開発サーバーを起動する
 
@@ -177,6 +188,7 @@ uv run flask --app app init-db
 
 - [ ] ルートディレクトリを説明できる
 - [ ] `uv sync`と`uv run`の違いが分かる
+- [ ] コマンドを実行するディレクトリを確認できる
 - [ ] DBを初期化できる
 - [ ] サーバーを起動・停止できる
 

@@ -10,9 +10,7 @@
 
 - **ソースコード**: 開発者が書き、アプリの動作を決めるファイル
 - **生成物**: コマンド実行やアプリ利用によって自動的に作られるファイル
-- **パッケージ**: 関連するPythonモジュールをディレクトリ単位でまとめたもの
 - **設定ファイル**: アプリや開発ツールの動作条件を記録するファイル
-- **Application Factory**: 関数を呼ぶたびに設定の異なるアプリを作れる構成
 
 ## 1. 全体構成
 
@@ -38,7 +36,7 @@ AGENTS.md             開発ルール
 
 Flaskアプリを組み立てる入口です。`create_app()`は設定、保存先、DB、URL処理を
 まとめる部品を準備します。アプリを直接1つだけ作らず、関数を呼ぶたびに作れる構成を
-**Application Factory（アプリケーションファクトリー）**と呼びます。
+**アプリケーションファクトリー（Application Factory）**と呼びます。
 テスト用と開発用で設定の違うアプリを作りやすい利点があります。
 
 ### [`app/routes/pages.py`](../../app/routes/pages.py)
@@ -84,6 +82,9 @@ JSON APIを返します。入力確認、DB読み書き、写真保存も担当�
 - [`e2e/conftest.py`](../../e2e/conftest.py): テスト用Webサーバーを準備
 - [`e2e/test_map_screen.py`](../../e2e/test_map_screen.py)と
   [`e2e/test_post_flow.py`](../../e2e/test_post_flow.py): Playwrightでブラウザを操作
+
+`tests/`はブラウザを起動せず、PythonからFlaskを直接呼び出します。`e2e/`は
+実際のブラウザを起動します。この違いは[テストの章](07-testing.md)で詳しく扱います。
 
 ## 5. Git管理されないファイル
 

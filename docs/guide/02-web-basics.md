@@ -11,9 +11,7 @@
 
 - **クライアント（client）**: サーバーへ処理を依頼する側。この教材では主にブラウザ
 - **サーバー（server）**: 依頼を受け取り、画面やデータを返す側。この教材ではFlask
-- **通信規約（protocol）**: コンピューター同士が通信するための決まり
 - **HTTP**: Webで使う通信規約。Hypertext Transfer Protocolの略
-- **リソース（resource）**: URLで指定して取得・操作する画面やデータ
 
 ## 1. Webアプリの全体像
 
@@ -24,8 +22,8 @@
 利用者
   |
   v
-ブラウザ -- HTTPリクエスト --> Flask -- SQL --> SQLite
-ブラウザ <-- HTTPレスポンス -- Flask <-- 結果 -- SQLite
+ブラウザ -- HTTPリクエスト --> Flask -- 保存・検索 --> データベース
+ブラウザ <-- HTTPレスポンス -- Flask <--   結果   -- データベース
 ```
 
 クライアントからサーバーへ送る問い合わせを**リクエスト（request）**、
@@ -44,6 +42,9 @@ Web上の場所を表す文字列を**URL**と呼びます。URLはUniform Resou
 | `127.0.0.1` | 自分のコンピューター |
 | `5000` | Flaskサーバーの受付番号（ポート） |
 | `/posts/1` | サーバー内の場所（パス） |
+
+`127.0.0.1`は「このコンピューター自身」を指す特別なアドレスです。通常、このURLで
+起動した開発サーバーは、同じコンピューターのブラウザから確認します。
 
 ## 3. HTTPメソッド
 
@@ -94,6 +95,7 @@ APIはApplication Programming Interfaceの略です。
   {
     "id": 1,
     "body": "水たまりがあります",
+    "posted_at": "2026-06-01 12:00:00",
     "latitude": 36.083,
     "longitude": 140.11,
     "cautions": ["水たまり"],
@@ -111,7 +113,6 @@ APIはApplication Programming Interfaceの略です。
 通信やファイル読み込みの完了を待つ間に、別の処理を進められる仕組みを
 **非同期処理（asynchronous processing）**と呼びます。API通信には時間がかかるため、
 JavaScriptでは`async`、`await`を使います。
-待っている間もブラウザ全体を止めない仕組みを**非同期処理**と呼びます。
 
 ```javascript
 const response = await fetch("/api/posts");

@@ -62,7 +62,6 @@ app/
     base.html
     map.html
     post_new.html
-    posts.html
     post_detail.html
 
   static/
@@ -342,7 +341,7 @@ Playwrightでは主要な画面操作を確認する。
 - 本文を入力する
 - 注意種別を選択する
 - 投稿する
-- 投稿一覧に表示される
+- 地図に表示される
 
 GPSはE2Eテストで扱いにくいため、テスト用の固定座標を使ってよい。
 
@@ -446,7 +445,7 @@ Add API tests
 5. APIを作る
 6. 投稿フォームを作る
 7. 写真アップロードを作る
-8. 投稿一覧・詳細を作る
+8. 投稿詳細を作る
 9. pytestを書く
 10. Playwrightを書く
 

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}投稿 - 注意マップ{% endblock %}
+{% block page_class %}post-form-page{% endblock %}
 
 {% block content %}
   <section class="page-heading">
@@ -13,7 +14,7 @@
     class="form"
     data-caution-types-url="{{ url_for('api.caution_types') }}"
     data-posts-url="{{ url_for('api.create_post') }}"
-    data-posts-page-url="{{ url_for('pages.posts') }}"
+    data-posts-page-url="{{ url_for('pages.map_page') }}"
   >
     <label>
       本文
@@ -24,22 +25,6 @@
       <legend>注意種別</legend>
       <div id="caution-types" class="checkbox-list"></div>
     </fieldset>
-
-    <div class="form-grid">
-      <label>
-        緯度
-        <input id="latitude" name="latitude" type="number" step="any" required>
-      </label>
-      <label>
-        経度
-        <input id="longitude" name="longitude" type="number" step="any" required>
-      </label>
-    </div>
-
-    <div class="button-row">
-      <button type="button" id="get-location-button">現在地を取得</button>
-      <button type="button" id="use-test-location-button">固定座標を使う</button>
-    </div>
 
     <label>
       写真

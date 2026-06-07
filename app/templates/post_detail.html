@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 
 {% block title %}投稿詳細 - 注意マップ{% endblock %}
+{% block page_class %}post-detail-page{% endblock %}
 
 {% block content %}
   <section class="page-heading">
     <h1>投稿詳細</h1>
-    <a class="button button-secondary" href="{{ url_for('pages.posts') }}">一覧へ戻る</a>
+    <a class="button button-secondary" href="{{ url_for('pages.map_page') }}">地図へ戻る</a>
   </section>
   <article id="post-detail" class="post-detail" data-post-url="{{ url_for('api.post_detail', post_id=post_id) }}"></article>
   <p id="detail-message" class="message"></p>

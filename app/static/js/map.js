@@ -11,11 +11,10 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
 
 const cautionClassNames = {
   水たまり: "caution-puddle",
+  危険: "caution-danger",
   通行止め: "caution-closed",
-  工事中: "caution-work",
-  段差: "caution-bump",
-  滑りやすい: "caution-slippery",
 };
+const markerCautionPriority = ["通行止め", "危険", "水たまり"];
 
 let allPosts = [];
 let selectedCaution = "";
@@ -31,8 +30,10 @@ function escapeHtml(value) {
 }
 
 function markerClassName(post) {
-  const firstCaution = post.cautions[0];
-  return cautionClassNames[firstCaution] || "caution-default";
+  const markerCaution = markerCautionPriority.find((caution) =>
+    post.cautions.includes(caution),
+  );
+  return cautionClassNames[markerCaution] || "caution-default";
 }
 
 function createMarkerIcon(post) {

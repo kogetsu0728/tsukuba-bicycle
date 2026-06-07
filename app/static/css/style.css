@@ -206,16 +206,9 @@ button:active {
   transform: translateY(0);
 }
 
-.button-secondary,
-.button-row button {
+.button-secondary {
   color: var(--text);
   background: var(--surface-raised);
-}
-
-.button-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
 }
 
 .map {
@@ -326,7 +319,6 @@ button:active {
 }
 
 .form,
-.post-card,
 .post-detail {
   background: var(--surface-raised);
   border: 1px solid color-mix(in srgb, var(--shadow-light), transparent 18%);
@@ -384,12 +376,6 @@ input[type="file"] {
   color: var(--muted);
 }
 
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
 .checkbox-list {
   display: flex;
   flex-wrap: wrap;
@@ -423,43 +409,12 @@ input[type="file"] {
   font-weight: 700;
 }
 
-.posts-list {
-  display: grid;
-  gap: 16px;
-}
-
-.post-card,
 .post-detail {
   padding: 18px;
 }
-
-.post-card {
-  display: grid;
-  gap: 10px;
-}
-
-.post-card p,
 .post-detail p {
   margin: 0;
   color: var(--muted);
-}
-
-.post-card h2 a {
-  color: var(--text);
-  text-decoration: none;
-}
-
-.post-card h2 a:hover {
-  color: var(--accent-strong);
-}
-
-.post-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 700;
 }
 
 .caution-chip-list {
@@ -660,11 +615,6 @@ body.has-photo-dialog {
     border-radius: 10px;
   }
 
-  .form-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
   .button,
   button {
     min-height: 48px;
@@ -672,7 +622,6 @@ body.has-photo-dialog {
   }
 
   .form,
-  .post-card,
   .post-detail {
     border: 1px solid #e5e9ef;
     box-shadow: 0 12px 30px rgb(15 23 42 / 8%);
@@ -726,12 +675,6 @@ body.has-photo-dialog {
     background: #eef5ff;
     border-color: #0f63d8;
     box-shadow: inset 0 0 0 1px #0f63d8;
-  }
-
-  .button-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
   }
 
   .post-form-page .page-heading {
@@ -826,13 +769,8 @@ body.has-photo-dialog {
     text-align: center;
   }
 
-  .post-card,
   .post-detail {
     padding: 16px;
-  }
-
-  .post-card h2 {
-    font-size: 17px;
   }
 
   .post-body {

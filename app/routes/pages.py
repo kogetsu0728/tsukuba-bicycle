@@ -13,11 +13,6 @@ def post_new():
     return render_template("post_new.html")
 
 
-@bp.get("/posts")
-def posts():
-    return render_template("posts.html")
-
-
 @bp.get("/posts/<int:post_id>")
 def post_detail(post_id):
     return render_template("post_detail.html", post_id=post_id)

@@ -70,7 +70,6 @@ JSON APIを返します。入力確認、DB読み書き、写真保存も担当�
 - [`css/style.css`](../../app/static/css/style.css): 全画面の見た目
 - [`js/map.js`](../../app/static/js/map.js): 地図とピン
 - [`js/post_form.js`](../../app/static/js/post_form.js): GPS取得と投稿送信
-- [`js/posts.js`](../../app/static/js/posts.js): 投稿一覧
 - [`js/post_detail.js`](../../app/static/js/post_detail.js): 投稿詳細と写真拡大
 - [`uploads/`](../../app/static/uploads/): 投稿された画像
 

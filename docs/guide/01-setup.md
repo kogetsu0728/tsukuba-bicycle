@@ -7,9 +7,25 @@
 - アプリを起動してブラウザで開く方法
 - よくある起動エラーの調べ方
 
+## 最初に知る言葉
+
+- **リポジトリ（repository）**: プログラムのファイルと変更履歴をまとめた保管場所
+- **クローン（clone）**: GitHubなどにあるリポジトリを手元へ複製すること
+- **依存関係（dependency）**: このアプリを動かすために必要な外部ライブラリ
+- **仮想環境（virtual environment）**: プロジェクトごとにPythonライブラリを分ける場所
+- **同期（sync）**: 設定ファイルに合わせて仮想環境のライブラリをそろえること
+- **DB**: データベース（database）の略。投稿などのデータを保存する仕組み
+- **E2Eテスト**: 画面操作からデータ保存まで、アプリ全体を通して確認するテスト
+- **OS**: Operating Systemの略。Windows、macOS、Linuxなど、コンピューターの基本ソフト
+- **Flask（フラスク）**: PythonでWebアプリを作るための土台となるライブラリ
+- **pytest（パイテスト）**: Pythonのテストを実行し、結果を表示するツール
+- **Playwright（プレイライト）**: ブラウザを自動操作するツール
+- **API**: プログラム同士が決められた方法で情報を交換する窓口
+
 ## 1. リポジトリを取得する
 
-GitHubにあるプロジェクトを手元へ取得します。この操作を**clone**と呼びます。
+GitHubにあるプロジェクトを手元へ複製します。この操作を**クローン（clone）**と
+呼びます。
 
 ```bash
 git clone https://github.com/kogetsu0728/tsukuba-bicycle.git
@@ -55,11 +71,12 @@ uv --version
 ```
 
 `command not found`と表示された場合は、そのソフトウェアが未導入か、
-ターミナルから見つけられない状態です。
+ターミナルがコマンドを探す場所の一覧である**PATH（パス）**から見つけられない状態です。
 
 ## 4. 依存関係を準備する
 
-このプロジェクトが使うFlaskやpytestは
+外部ライブラリとは、自分たちで一から作らずに利用する、ほかの開発者が公開した
+プログラムです。このプロジェクトが使うFlaskやpytestは
 [`pyproject.toml`](../../pyproject.toml)に書かれています。
 次のコマンドは、その内容と[`uv.lock`](../../uv.lock)に従って必要なライブラリを
 準備します。
@@ -68,10 +85,11 @@ uv --version
 uv sync
 ```
 
-通常、ライブラリはプロジェクト内の`.venv/`に入ります。
+`uv sync`は、`uv.lock`に記録されたバージョンに合わせてライブラリをそろえます。
+通常、ライブラリはプロジェクト内の仮想環境`.venv/`に入ります。
 `.venv/`を手で編集する必要はありません。
 
-E2Eテスト用ブラウザも準備します。
+画面操作からデータ保存までを確認するE2Eテスト用ブラウザも準備します。
 
 ```bash
 uv run playwright install chromium
@@ -105,6 +123,9 @@ uv run flask --app app run --debug
 | `--app app` | `app`パッケージからアプリを探す |
 | `run` | 開発用Webサーバーを起動する |
 | `--debug` | コード変更時の再起動と詳しいエラー表示を有効にする |
+
+`uv run`は、コマンドを実行する前にプロジェクトの環境が最新か確認し、必要なら
+同期します。そのため、仮想環境を手動で有効化しなくてもFlaskやpytestを実行できます。
 
 ブラウザで次を開きます。
 
@@ -158,5 +179,11 @@ uv run flask --app app init-db
 - [ ] `uv sync`と`uv run`の違いが分かる
 - [ ] DBを初期化できる
 - [ ] サーバーを起動・停止できる
+
+## 公式リファレンス
+
+- [uv: プロジェクトの同期（英語）](https://docs.astral.sh/uv/concepts/projects/sync/)
+- [uv: プロジェクト内でコマンドを実行する（英語）](https://docs.astral.sh/uv/concepts/projects/run/)
+- [Flask: 開発サーバーの実行（英語）](https://flask.palletsprojects.com/en/stable/quickstart/#a-minimal-application)
 
 [前へ](README.md) | [次へ: Webアプリの基礎](02-web-basics.md)

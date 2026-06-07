@@ -3,16 +3,25 @@
 ## この章で分かること
 
 - 投稿ボタンを押してDBへ保存されるまでの流れ
-- GPS、FormData、multipart/form-data
+- 現在位置の取得と、文字・写真をまとめて送る方法
 - APIでの入力確認とエラー応答
 - 写真ファイルとDBの画像パスの違い
+
+## 最初に知る言葉
+
+- **フォーム（form）**: 利用者が文字やファイルを入力して送信する画面部品
+- **GPS**: 人工衛星などを利用して現在位置を求める仕組み
+- **検証（validation）**: 受け取った値が決められた条件を満たすか確認すること
+- **ヘッダー（header）**: HTTP通信で、本文とは別に送る通信方法などの情報
+- **MIMEタイプ**: 送るデータの種類を表す名前。`multipart/form-data`など
+- **FormData（フォームデータ）**: フォームの文字やファイルを送信用にまとめる仕組み
 
 ## 1. 投稿処理の全体像
 
 ```text
 利用者がフォーム入力
   -> JavaScriptがGPSを取得
-  -> FormDataをPOST /api/postsへ送信
+  -> フォームの文字と写真をまとめてPOST /api/postsへ送信
   -> Flaskが入力を検証
   -> 写真をuploads/へ保存
   -> 投稿、注意種別、写真パスをSQLiteへ保存
@@ -30,7 +39,8 @@
 
 ## 3. フォーム送信を止める
 
-`submitPost(event)`の最初に`event.preventDefault()`があります。通常のHTMLフォーム送信を
+フォーム送信という出来事を表す値が`event`です。`submitPost(event)`の最初にある
+`event.preventDefault()`は、ブラウザ標準のHTMLフォーム送信を
 止め、JavaScriptが送信方法と画面遷移を管理するためです。
 
 ## 4. GPSを取得する
@@ -45,10 +55,13 @@
 
 ## 5. FormDataを送信する
 
-`new FormData(form)`は入力欄、チェックボックス、写真をまとめます。
-写真を含むため、通信形式は`multipart/form-data`になります。
+フォームの入力値を送信用にまとめるJavaScriptの仕組みを
+**FormData（フォームデータ）**と呼びます。`new FormData(form)`は入力欄、
+チェックボックス、写真をまとめます。写真を含むため、データを複数の部分に分けて送る
+`multipart/form-data`という通信形式になります。
 
-JavaScriptで`Content-Type`を手動指定していません。ブラウザがファイルの区切り情報を
+データ形式を伝えるHTTPヘッダーを`Content-Type`と呼びます。このコードでは
+`Content-Type`を手動指定していません。ブラウザがファイルの区切り情報を
 含む正しいヘッダーを自動作成するためです。
 
 ## 6. Flaskで入力を確認する
@@ -83,7 +96,10 @@ DBへ画像本体を入れず、ブラウザがアクセスするパスだけを
 2. 作成された投稿IDを取得
 3. `post_cautions`へ注意種別との組み合わせを追加
 4. `post_photos`へ画像パスと表示順を追加
-5. `commit()`で変更を確定
+5. `commit()`で一連のDB変更を確定
+
+ここでの`commit()`はSQLiteへの変更を確定する操作です。Gitのコミットとは
+同じ英単語ですが、対象が異なります。
 
 ## 演習: 必須項目エラーを見る
 
@@ -107,5 +123,11 @@ uv run pytest tests/test_api_posts.py::test_create_post_requires_body -v
 - [ ] FormDataを使う理由が分かる
 - [ ] ブラウザ側とAPI側の両方で入力確認する理由が分かる
 - [ ] 画像本体とDBの画像パスの違いを説明できる
+
+## 公式リファレンス
+
+- [MDN: FormDataの使用（日本語）](https://developer.mozilla.org/ja/docs/Web/API/XMLHttpRequest_API/Using_FormData_Objects)
+- [MDN: Geolocation API（日本語）](https://developer.mozilla.org/ja/docs/Web/API/Geolocation_API)
+- [Flask: ファイルアップロード（英語）](https://flask.palletsprojects.com/en/stable/patterns/fileuploads/)
 
 [前へ](04-page-flow.md) | [次へ: DBとAPI](06-database-api.md)

@@ -3,9 +3,21 @@
 ## この章で分かること
 
 - 自動テストを使う理由
-- pytest fixtureとテスト用DB
-- APIテストとE2Eテストの違い
-- ruffと一括チェックスクリプトの使い方
+- テスト前の準備を共通化する方法とテスト用DB
+- APIだけのテストと、ブラウザを含むテストの違い
+- Pythonコードの自動確認と一括チェックスクリプトの使い方
+
+## 最初に知る言葉
+
+- **自動テスト**: コマンドで同じ確認を繰り返せるようにしたプログラム
+- **テストケース（test case）**: 1つの条件と期待結果を確認する単位
+- **表明（assertion）**: 実際の値が期待どおりであると確認すること
+- **fixture（フィクスチャ）**: テストに必要な準備や後片付けを再利用する仕組み
+- **E2Eテスト**: End-to-Endの略で、利用者に近い操作を最初から最後まで確認するテスト
+- **lint（リント）**: コードを実行せずに解析し、問題やルール違反を探すこと
+- **pytest（パイテスト）**: Pythonのテストを実行し、結果を表示するツール
+- **Playwright（プレイライト）**: ブラウザを自動操作するツール
+- **Ruff（ラフ）**: Pythonコードの整形とlintを行うツール
 
 ## 1. なぜテストを書くのか
 
@@ -21,7 +33,8 @@
 
 ## 2. pytestの基本
 
-テスト関数は`test_`から始まります。`assert`は実際の値が期待どおりか確認します。
+pytestが自動で見つけられるテスト関数は`test_`から始まります。`assert`は
+実際の値が期待どおりであることを表明します。期待と異なる場合はテストが失敗します。
 
 ```python
 def test_example():
@@ -40,13 +53,17 @@ uv run pytest
 uv run pytest tests/test_api_posts.py -v
 ```
 
-## 3. fixture
+## 3. fixture（フィクスチャ）
 
-fixtureは、複数のテストで使う準備処理です。
+fixtureは、複数のテストで使う準備や後片付けをまとめる仕組みです。
 [`tests/conftest.py`](../../tests/conftest.py)には次があります。
 
 - `app`: 一時ディレクトリにテスト専用DBと画像保存先を作る
 - `client`: ブラウザなしでFlaskへリクエストを送る
+
+pytestは`conftest.py`を自動的に探すため、各テストファイルでfixtureを
+`import`する必要はありません。テスト関数の引数へ`client`と書くと、同名のfixtureが
+テスト実行前に呼び出されます。
 
 本番の`instance/app.sqlite`を使わないため、テストを実行しても開発中の投稿を
 壊しません。`tmp_path`はpytestが用意する一時ディレクトリです。
@@ -65,7 +82,7 @@ APIテストは高速で、エラー原因を絞り込みやすいのが利点�
 
 ## 5. E2Eテスト
 
-E2EはEnd-to-Endの略で、利用者に近い形で最初から最後まで確認します。
+E2EはEnd-to-End（端から端まで）の略で、利用者に近い形で最初から最後まで確認します。
 
 [`e2e/conftest.py`](../../e2e/conftest.py)はテスト用Flaskサーバーを
 空いているポートで起動します。
@@ -79,7 +96,8 @@ E2Eは広い範囲を確認できますが、APIテストより遅く、ブラ�
 
 ## 6. ruff
 
-ruffはPythonコードの形式と問題を確認します。
+ruffはPythonコードの整形とlintを行うツールです。整形は空白や改行などの書き方を
+そろえること、lintはコードを解析して問題やルール違反を探すことです。
 
 ```bash
 uv run ruff format --check .
@@ -135,5 +153,12 @@ uv run pytest tests/test_api_posts.py::test_get_posts_is_empty_at_first -v
 - [ ] fixtureが準備処理だと説明できる
 - [ ] 開発用DBとテスト用DBが分かれている理由が分かる
 - [ ] 一括チェックの失敗箇所を見つけられる
+
+## 公式リファレンス
+
+- [pytest: fixtureの使い方（英語）](https://docs.pytest.org/en/stable/how-to/fixtures.html)
+- [pytest: fixtureリファレンス（英語）](https://docs.pytest.org/en/stable/reference/fixtures.html)
+- [Playwright: pytestプラグイン（英語）](https://playwright.dev/python/docs/test-runners)
+- [Ruff: Formatter（英語）](https://docs.astral.sh/ruff/formatter/)
 
 [前へ](06-database-api.md) | [次へ: Gitでの開発](08-git-workflow.md)

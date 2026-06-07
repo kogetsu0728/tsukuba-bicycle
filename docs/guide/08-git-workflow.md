@@ -4,13 +4,23 @@
 
 - GitとGitHubの違い
 - ブランチを使う理由
-- 変更確認、コミット、Push、Pull Requestの流れ
+- 変更確認、履歴の保存、GitHubへの送信、レビュー依頼の流れ
 - 他の変更を誤って消さないための基本
+
+## 最初に知る言葉
+
+- **ローカル（local）**: 自分のコンピューター上にあるもの
+- **リモート（remote）**: GitHubなど、ネットワーク先にある共有リポジトリ
+- **ブランチ（branch）**: 変更履歴を分岐させ、ほかの作業と分ける仕組み
+- **ステージング（staging）**: 次のコミットへ含める変更を選ぶこと
+- **コミット（commit）**: 選んだ変更を説明文とともに履歴へ保存すること
+- **Push（プッシュ）**: ローカルのコミットをリモートへ送ること
+- **Pull Request**: ブランチの変更を確認し、別のブランチへ取り込むための依頼
 
 ## 1. GitとGitHub
 
-- Git: 手元のコンピューターで変更履歴を管理するソフトウェア
-- GitHub: Gitの履歴を共有し、レビューやPull Requestを行うサービス
+- Git: ローカルでファイルの変更履歴を管理するソフトウェア
+- GitHub: リモートのGitリポジトリを共有し、レビューやPull Requestを行うサービス
 
 **コミット**は変更内容と説明をひとまとまりの履歴として保存する操作です。
 
@@ -57,7 +67,7 @@ git diff
 
 ## 6. コミットする
 
-まず、コミットへ含めるファイルを指定します。
+まず、コミットへ含めるファイルを選びます。この操作を**ステージング**と呼びます。
 
 ```bash
 git add README.md docs/guide
@@ -79,7 +89,8 @@ git commit -m "Add beginner startup guide"
 git push -u origin docs/beginner-guide
 ```
 
-初回の`-u`で手元のブランチとGitHub上のブランチを対応させます。
+`origin`は、このリポジトリでGitHub上の保存先につけられた名前です。
+初回の`-u`でローカルのブランチとGitHub上のリモートブランチを対応させます。
 2回目以降は通常`git push`だけで送れます。
 
 ## 8. Pull Requestを作る
@@ -123,5 +134,11 @@ git diff
 - [ ] `git status`と`git diff`の役割が分かる
 - [ ] 関係するファイルだけをコミットへ追加できる
 - [ ] Pull Requestまでの流れを説明できる
+
+## 公式リファレンス
+
+- [Pro Git: Gitの基本（日本語）](https://git-scm.com/book/ja/v2/Git-%E3%81%AE%E5%9F%BA%E6%9C%AC-%E5%A4%89%E6%9B%B4%E5%86%85%E5%AE%B9%E3%81%AE%E3%83%AA%E3%83%9D%E3%82%B8%E3%83%88%E3%83%AA%E3%81%B8%E3%81%AE%E8%A8%98%E9%8C%B2)
+- [Pro Git: ブランチとは（日本語）](https://git-scm.com/book/ja/v2/Git-%E3%81%AE%E3%83%96%E3%83%A9%E3%83%B3%E3%83%81%E6%A9%9F%E8%83%BD-%E3%83%96%E3%83%A9%E3%83%B3%E3%83%81%E3%81%A8%E3%81%AF)
+- [Pro Git: リモートでの作業（日本語）](https://git-scm.com/book/ja/v2/Git-%E3%81%AE%E5%9F%BA%E6%9C%AC-%E3%83%AA%E3%83%A2%E3%83%BC%E3%83%88%E3%81%A7%E3%81%AE%E4%BD%9C%E6%A5%AD)
 
 [前へ](07-testing.md) | [次へ: 用語集](09-glossary.md)

@@ -3,9 +3,18 @@
 ## この章で分かること
 
 - `/`を開いて地図が表示されるまでの流れ
-- Blueprintとテンプレート継承
+- URL処理をまとめる仕組みと、共通HTMLを再利用する方法
 - HTMLからJavaScriptへURLを渡す方法
-- Leafletがピンを表示する仕組み
+- 地図上へ投稿のピンを表示する仕組み
+
+## 最初に知る言葉
+
+- **ルーティング（routing）**: URLと、実行するPython関数を対応させること
+- **デコレーター（decorator）**: 関数の直前に`@`で書き、関数へ設定を追加する仕組み
+- **テンプレート継承**: 共通HTMLを親として再利用し、画面固有部分だけを書く方法
+- **属性（attribute）**: HTML要素へ追加する設定値。`id`や`data-posts-url`など
+- **Blueprint（ブループリント）**: 関連するURL処理を部品としてまとめるFlaskの仕組み
+- **Leaflet（リーフレット）**: ブラウザへ地図やピンを表示するJavaScriptライブラリ
 
 ## 1. Flaskアプリを組み立てる
 
@@ -16,12 +25,13 @@ create_app()
   |- Flaskを作る
   |- DBと画像保存先を設定する
   |- 必要なディレクトリを作る
-  |- DB終了処理とCLIを登録する
+  |- DBの終了処理とターミナル用コマンドを登録する
   |- pages Blueprintを登録する
   `- api Blueprintを登録する
 ```
 
-**Blueprint**は、関連するURL処理をまとめるFlaskの仕組みです。このアプリは
+関連するURL処理をまとめ、あとからFlaskアプリへ登録する部品を
+**Blueprint（ブループリント）**と呼びます。このアプリは
 HTML画面用の`pages`とJSON用の`api`に分けています。
 
 ## 2. URLからテンプレートへ
@@ -35,7 +45,8 @@ def map_page():
     return render_template("map.html")
 ```
 
-デコレーター`@bp.get("/")`は「GETで`/`へ来たら、この関数を使う」という意味です。
+関数へ追加設定を付けるPythonの仕組みを**デコレーター（decorator）**と呼びます。
+`@bp.get("/")`は「GETで`/`へ来たら、この関数を使う」という設定です。
 
 ## 3. テンプレート継承
 
@@ -54,18 +65,21 @@ map.html
   `- Leafletとmap.js
 ```
 
+Flaskが標準で利用するテンプレート処理ツールを**Jinja（ジンジャ）**と呼びます。
 Jinjaの`{% block content %}`は、子テンプレートが内容を差し込む場所です。
 `url_for()`を使うと、URLを文字列で重複して書かずに生成できます。
 
 ## 4. HTMLからJavaScriptへ
 
-[`map.html`](../../app/templates/map.html)には次のような`data-*`属性があります。
+HTML要素へ独自の情報を持たせる仕組みを**`data-*`属性**と呼びます。
+[`map.html`](../../app/templates/map.html)には次のような属性があります。
 
 ```html
 <div id="map" data-posts-url="..."></div>
 ```
 
-[`map.js`](../../app/static/js/map.js)は`mapElement.dataset.postsUrl`で値を読み取ります。これにより、
+[`map.js`](../../app/static/js/map.js)は`mapElement.dataset.postsUrl`で値を読み取ります。
+これにより、
 Flaskが作ったAPIのURLをJavaScriptへ安全に渡せます。
 
 ## 5. APIからピンを表示する
@@ -83,12 +97,14 @@ loadPosts()
        `- 全ピンが見える範囲へ地図を移動する
 ```
 
-ポップアップへ投稿本文を入れる前に`escapeHtml()`を通しています。利用者が入力した
-文字をHTMLとして実行させないための重要な処理です。
+利用者が入力した記号をHTMLの命令ではなく通常の文字として扱える形へ変換することを
+**エスケープ（escape）**と呼びます。ポップアップへ投稿本文を入れる前に
+`escapeHtml()`を通し、入力された文字がHTMLとして実行されることを防いでいます。
 
 ## 6. 注意種別フィルター
 
-凡例ボタンにはクリックイベントを登録します。押した注意種別を
+クリックなど、ブラウザ内で起きた出来事を**イベント（event）**と呼びます。
+凡例ボタンにはクリックイベントが起きたときの処理を登録します。押した注意種別を
 `selectedCaution`へ保存し、`renderPosts()`をもう一度呼びます。
 DBやAPIへ再問い合わせず、すでに取得した`allPosts`を絞り込みます。
 
@@ -113,5 +129,11 @@ DBやAPIへ再問い合わせず、すでに取得した`allPosts`を絞り込�
 - [ ] [`base.html`](../../app/templates/base.html)と
       [`map.html`](../../app/templates/map.html)の関係が分かる
 - [ ] APIのJSONからピンが作られる流れを説明できる
+
+## 公式リファレンス
+
+- [Flask: Blueprint（英語）](https://flask.palletsprojects.com/en/stable/blueprints/)
+- [Flask: テンプレート（英語）](https://flask.palletsprojects.com/en/stable/templating/)
+- [MDN: `data-*`属性（日本語）](https://developer.mozilla.org/ja/docs/Learn_web_development/Howto/Solve_HTML_problems/Use_data_attributes)
 
 [前へ](03-project-structure.md) | [次へ: 投稿処理の流れ](05-post-flow.md)

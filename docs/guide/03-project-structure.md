@@ -6,6 +6,14 @@
 - 初めてコードを読むときの順番
 - 生成物とソースコードの違い
 
+## 最初に知る言葉
+
+- **ソースコード**: 開発者が書き、アプリの動作を決めるファイル
+- **生成物**: コマンド実行やアプリ利用によって自動的に作られるファイル
+- **パッケージ**: 関連するPythonモジュールをディレクトリ単位でまとめたもの
+- **設定ファイル**: アプリや開発ツールの動作条件を記録するファイル
+- **Application Factory**: 関数を呼ぶたびに設定の異なるアプリを作れる構成
+
 ## 1. 全体構成
 
 ```text
@@ -28,8 +36,10 @@ AGENTS.md             開発ルール
 
 ### [`app/__init__.py`](../../app/__init__.py)
 
-Flaskアプリを組み立てる入口です。`create_app()`は設定、保存先、DB、
-Blueprintを準備します。この作り方をApplication Factoryと呼びます。
+Flaskアプリを組み立てる入口です。`create_app()`は設定、保存先、DB、URL処理を
+まとめる部品を準備します。アプリを直接1つだけ作らず、関数を呼ぶたびに作れる構成を
+**Application Factory（アプリケーションファクトリー）**と呼びます。
+テスト用と開発用で設定の違うアプリを作りやすい利点があります。
 
 ### [`app/routes/pages.py`](../../app/routes/pages.py)
 
@@ -50,12 +60,14 @@ JSON APIを返します。入力確認、DB読み書き、写真保存も担当�
 
 ### [`app/templates/`](../../app/templates/)
 
-FlaskがHTMLを生成するためのテンプレートです。
+値を差し込んで最終的な文章やHTMLを作るひな形を**テンプレート（template）**と
+呼びます。ここにはFlaskがHTMLを生成するためのテンプレートがあります。
 [`base.html`](../../app/templates/base.html)が共通の土台で、各画面がそれを継承します。
 
 ### [`app/static/`](../../app/static/)
 
-Flaskで加工せず、そのままブラウザへ渡すファイルです。
+実行中に内容を生成せず、そのままブラウザへ渡すファイルを
+**静的ファイル（static file）**と呼びます。
 
 - [`css/style.css`](../../app/static/css/style.css): 全画面の見た目
 - [`js/map.js`](../../app/static/js/map.js): 地図とピン
@@ -114,5 +126,10 @@ Flaskで加工せず、そのままブラウザへ渡すファイルです。
 - [ ] DB定義があるファイルを見つけられる
 - [ ] APIテストとE2Eテストの場所が分かる
 - [ ] `instance/`をGit管理しない理由が分かる
+
+## 公式リファレンス
+
+- [Flask: Application Factory（英語）](https://flask.palletsprojects.com/en/stable/patterns/appfactories/)
+- [Flask: プロジェクト構成の例（英語）](https://flask.palletsprojects.com/en/stable/tutorial/layout/)
 
 [前へ](02-web-basics.md) | [次へ: 画面表示の流れ](04-page-flow.md)

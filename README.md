@@ -61,6 +61,13 @@ uv run flask --app app run --debug
 | 地図表示 | Leaflet |
 | バージョン管理 | Git / GitHub |
 
+## 初めて開発する方へ
+
+Pythonの基礎学習を終え、このプロジェクトで初めてWebアプリ開発をする方向けに、
+環境構築からコードの読み方、DB、API、テスト、Gitまでを説明する教材があります。
+
+[初心者向けスタートアップガイドを読む](docs/guide/README.md)
+
 ## ディレクトリ構成
 
 ```text
@@ -86,6 +93,8 @@ app/
     js/
       map.js
       post_form.js
+      posts.js
+      post_detail.js
     uploads/
 
 tests/
@@ -94,7 +103,15 @@ tests/
   test_api_posts.py
 
 e2e/
+  conftest.py
+  test_map_screen.py
   test_post_flow.py
+
+scripts/
+  check.sh
+
+docs/
+  guide/
 
 pyproject.toml
 README.md
@@ -273,6 +290,16 @@ uv run pytest
 ```bash
 uv run pytest e2e
 ```
+
+### すべてのチェックを一括実行
+
+```bash
+./scripts/check.sh
+```
+
+フォーマットチェック、lint、pytest、Playwrightを順番に実行します。
+フォーマットチェックではファイルを書き換えません。
+Google Chromeがインストールされている環境では、E2Eテストに使用します。
 
 ## 実装する機能
 

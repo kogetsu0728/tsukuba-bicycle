@@ -27,10 +27,10 @@ def test_map_legend_filters_markers(page, live_server):
     page.request.post(
         f"{live_server.url}/api/posts",
         form={
-            "body": "工事中です",
+            "body": "危険です",
             "latitude": "36.084",
             "longitude": "140.111",
-            "caution_type_ids[]": "3",
+            "caution_type_ids[]": "2",
         },
     )
 
@@ -39,14 +39,48 @@ def test_map_legend_filters_markers(page, live_server):
 
     assert page.locator(".caution-marker").count() == 2
     assert page.locator(".caution-marker.caution-puddle").count() == 1
-    assert page.locator(".caution-marker.caution-work").count() == 1
+    assert page.locator(".caution-marker.caution-danger").count() == 1
 
     page.get_by_role("button", name="水たまり").click()
 
     assert page.locator(".caution-marker").count() == 1
     assert page.locator(".caution-marker.caution-puddle").count() == 1
-    assert page.locator(".caution-marker.caution-work").count() == 0
+    assert page.locator(".caution-marker.caution-danger").count() == 0
 
     page.get_by_role("button", name="水たまり").click()
 
     assert page.locator(".caution-marker").count() == 2
+
+
+def test_map_marker_uses_highest_caution_color(page, live_server):
+    page.goto(live_server.url)
+    page.evaluate(
+        """
+        async () => {
+          const createPost = async (body, latitude, longitude, cautionIds) => {
+            const formData = new FormData();
+            formData.set("body", body);
+            formData.set("latitude", latitude);
+            formData.set("longitude", longitude);
+            cautionIds.forEach((id) => {
+              formData.append("caution_type_ids[]", id);
+            });
+            await fetch("/api/posts", {
+              method: "POST",
+              body: formData,
+            });
+          };
+
+          await createPost("水たまりで危険です", "36.083", "140.110", ["1", "2"]);
+          await createPost("通行止めもあります", "36.084", "140.111", ["1", "2", "3"]);
+        }
+        """,
+    )
+
+    page.reload()
+    page.locator(".caution-marker").first.wait_for()
+
+    assert page.locator(".caution-marker").count() == 2
+    assert page.locator(".caution-marker.caution-puddle").count() == 0
+    assert page.locator(".caution-marker.caution-danger").count() == 1
+    assert page.locator(".caution-marker.caution-closed").count() == 1

@@ -15,7 +15,7 @@ def test_create_post(client):
             "body": "水たまりがあります",
             "latitude": "36.083",
             "longitude": "140.110",
-            "caution_type_ids[]": ["1", "4"],
+            "caution_type_ids[]": ["1", "2"],
         },
     )
 
@@ -24,7 +24,7 @@ def test_create_post(client):
     assert data["body"] == "水たまりがあります"
     assert data["latitude"] == 36.083
     assert data["longitude"] == 140.110
-    assert data["cautions"] == ["水たまり", "段差"]
+    assert data["cautions"] == ["水たまり", "危険"]
     assert data["photos"] == []
 
 
@@ -32,10 +32,10 @@ def test_get_posts(client):
     client.post(
         "/api/posts",
         data={
-            "body": "段差があります",
+            "body": "危険です",
             "latitude": "36.08",
             "longitude": "140.11",
-            "caution_type_ids[]": ["4"],
+            "caution_type_ids[]": ["2"],
         },
     )
 
@@ -44,15 +44,15 @@ def test_get_posts(client):
     assert response.status_code == 200
     data = response.get_json()
     assert len(data) == 1
-    assert data[0]["body"] == "段差があります"
-    assert data[0]["cautions"] == ["段差"]
+    assert data[0]["body"] == "危険です"
+    assert data[0]["cautions"] == ["危険"]
 
 
 def test_get_post_detail(client):
     create_response = client.post(
         "/api/posts",
         data={
-            "body": "工事中です",
+            "body": "通行止めです",
             "latitude": "36.08",
             "longitude": "140.11",
             "caution_type_ids[]": ["3"],
@@ -63,7 +63,7 @@ def test_get_post_detail(client):
     response = client.get(f"/api/posts/{post_id}")
 
     assert response.status_code == 200
-    assert response.get_json()["body"] == "工事中です"
+    assert response.get_json()["body"] == "通行止めです"
 
 
 def test_get_missing_post_returns_404(client):
@@ -77,10 +77,10 @@ def test_create_post_with_photo_saves_path(client):
     response = client.post(
         "/api/posts",
         data={
-            "body": "滑りやすいです",
+            "body": "危険です",
             "latitude": "36.08",
             "longitude": "140.11",
-            "caution_type_ids[]": ["5"],
+            "caution_type_ids[]": ["2"],
             "photos[]": (BytesIO(b"fake image"), "photo.png"),
         },
         content_type="multipart/form-data",

@@ -22,12 +22,20 @@ function createPostCard(post) {
   link.textContent = post.body;
   heading.append(link);
 
-  article.append(
-    heading,
-    createTextElement("p", post.posted_at),
-    createTextElement("p", post.cautions.join(", ")),
-    createTextElement("p", `写真: ${post.photos.length}枚`),
+  const meta = document.createElement("div");
+  meta.className = "post-meta";
+  meta.append(
+    createTextElement("span", post.posted_at),
+    createTextElement("span", `写真 ${post.photos.length}枚`),
   );
+
+  const cautions = document.createElement("div");
+  cautions.className = "caution-chip-list";
+  cautions.replaceChildren(
+    ...post.cautions.map((caution) => createTextElement("span", caution, "caution-chip")),
+  );
+
+  article.append(heading, meta, cautions);
 
   return article;
 }

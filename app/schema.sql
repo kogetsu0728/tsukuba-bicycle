@@ -35,7 +35,5 @@ CREATE TABLE post_cautions (
 INSERT INTO caution_types (name)
 VALUES
     ('水たまり'),
-    ('通行止め'),
-    ('工事中'),
-    ('段差'),
-    ('滑りやすい');
+    ('危険'),
+    ('通行止め');

@@ -10,6 +10,7 @@ from app.db import get_db
 bp = Blueprint("api", __name__, url_prefix="/api")
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+ACTIVE_CAUTION_NAMES = ("水たまり", "危険", "通行止め")
 
 
 def posts_to_json(rows):
@@ -37,6 +38,26 @@ def row_to_post(row, cautions_by_post_id=None, photos_by_post_id=None):
 
 def placeholders(values):
     return ",".join("?" for _ in values)
+
+
+def active_caution_order_sql():
+    return """
+        CASE name
+            WHEN '水たまり' THEN 1
+            WHEN '危険' THEN 2
+            WHEN '通行止め' THEN 3
+        END
+    """
+
+
+def ensure_active_caution_types():
+    db = get_db()
+    for caution_name in ACTIVE_CAUTION_NAMES:
+        db.execute(
+            "INSERT OR IGNORE INTO caution_types (name) VALUES (?)",
+            (caution_name,),
+        )
+    db.commit()
 
 
 def fetch_cautions_by_post_id(post_ids):
@@ -101,6 +122,7 @@ def load_post(post_id):
 
 
 def find_existing_caution_ids(caution_ids):
+    ensure_active_caution_types()
     rows = (
         get_db()
         .execute(
@@ -108,8 +130,12 @@ def find_existing_caution_ids(caution_ids):
         SELECT id
         FROM caution_types
         WHERE id IN ({caution_id_placeholders})
-        """.format(caution_id_placeholders=placeholders(caution_ids)),
-            caution_ids,
+          AND name IN ({active_caution_placeholders})
+        """.format(
+                caution_id_placeholders=placeholders(caution_ids),
+                active_caution_placeholders=placeholders(ACTIVE_CAUTION_NAMES),
+            ),
+            [*caution_ids, *ACTIVE_CAUTION_NAMES],
         )
         .fetchall()
     )
@@ -217,7 +243,23 @@ def parse_float(value, field_name):
 
 @bp.get("/caution-types")
 def caution_types():
-    rows = get_db().execute("SELECT id, name FROM caution_types ORDER BY id").fetchall()
+    ensure_active_caution_types()
+    rows = (
+        get_db()
+        .execute(
+            """
+            SELECT id, name
+            FROM caution_types
+            WHERE name IN ({active_caution_placeholders})
+            ORDER BY {active_caution_order}
+            """.format(
+                active_caution_placeholders=placeholders(ACTIVE_CAUTION_NAMES),
+                active_caution_order=active_caution_order_sql(),
+            ),
+            ACTIVE_CAUTION_NAMES,
+        )
+        .fetchall()
+    )
     return jsonify([{"id": row["id"], "name": row["name"]} for row in rows])
 
 

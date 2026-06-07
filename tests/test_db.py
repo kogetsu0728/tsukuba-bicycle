@@ -7,8 +7,6 @@ def test_init_db_adds_caution_types(app):
 
     assert [row["name"] for row in rows] == [
         "水たまり",
+        "危険",
         "通行止め",
-        "工事中",
-        "段差",
-        "滑りやすい",
     ]

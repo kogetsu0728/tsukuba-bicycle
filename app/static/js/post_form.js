@@ -1,9 +1,5 @@
 const form = document.querySelector("#post-form");
 const cautionTypesElement = document.querySelector("#caution-types");
-const latitudeInput = document.querySelector("#latitude");
-const longitudeInput = document.querySelector("#longitude");
-const getLocationButton = document.querySelector("#get-location-button");
-const useTestLocationButton = document.querySelector("#use-test-location-button");
 const formMessage = document.querySelector("#form-message");
 
 function setMessage(message) {
@@ -30,36 +26,38 @@ async function loadCautionTypes() {
   cautionTypesElement.replaceChildren(...cautionTypes.map(createCautionCheckbox));
 }
 
-function setTestLocation() {
-  latitudeInput.value = "36.083";
-  longitudeInput.value = "140.110";
-  setMessage("固定座標を入力しました。");
-}
+function getCurrentPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error("geolocation unavailable"));
+      return;
+    }
 
-function getLocation() {
-  if (!navigator.geolocation) {
-    setMessage("このブラウザでは現在地を取得できません。");
-    return;
-  }
-
-  setMessage("現在地を取得しています。");
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
-      latitudeInput.value = position.coords.latitude;
-      longitudeInput.value = position.coords.longitude;
-      setMessage("現在地を入力しました。");
-    },
-    () => {
-      setMessage("現在地を取得できませんでした。固定座標も利用できます。");
-    },
-  );
+    navigator.geolocation.getCurrentPosition(resolve, reject, {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 0,
+    });
+  });
 }
 
 async function submitPost(event) {
   event.preventDefault();
-  setMessage("投稿しています。");
+  setMessage("現在地を取得しています。");
+
+  let position;
+  try {
+    position = await getCurrentPosition();
+  } catch {
+    setMessage("現在地を取得できませんでした。位置情報を許可してください。");
+    return;
+  }
 
   const formData = new FormData(form);
+  formData.set("latitude", position.coords.latitude);
+  formData.set("longitude", position.coords.longitude);
+
+  setMessage("投稿しています。");
   const response = await fetch(form.dataset.postsUrl, {
     method: "POST",
     body: formData,
@@ -78,6 +76,4 @@ loadCautionTypes().catch(() => {
   setMessage("注意種別を読み込めませんでした。");
 });
 
-getLocationButton.addEventListener("click", getLocation);
-useTestLocationButton.addEventListener("click", setTestLocation);
 form.addEventListener("submit", submitPost);

@@ -59,6 +59,6 @@
 
 一通り終えたら、興味のある機能について「画面、JavaScript、API、DB、テスト」の
 順にコードをたどってください。小さな変更を1つ行い、テストを追加し、
-`./scripts/check.sh`を通すところまでが1回の学習単位です。
+[`./scripts/check.sh`](../../scripts/check.sh)を通すところまでが1回の学習単位です。
 
 [前へ](08-git-workflow.md) | [ガイドの最初へ](README.md)

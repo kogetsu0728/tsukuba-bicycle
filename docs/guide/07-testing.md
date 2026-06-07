@@ -42,7 +42,8 @@ uv run pytest tests/test_api_posts.py -v
 
 ## 3. fixture
 
-fixtureは、複数のテストで使う準備処理です。`tests/conftest.py`には次があります。
+fixtureは、複数のテストで使う準備処理です。
+[`tests/conftest.py`](../../tests/conftest.py)には次があります。
 
 - `app`: 一時ディレクトリにテスト専用DBと画像保存先を作る
 - `client`: ブラウザなしでFlaskへリクエストを送る
@@ -52,7 +53,7 @@ fixtureは、複数のテストで使う準備処理です。`tests/conftest.py`
 
 ## 4. APIテスト
 
-`tests/test_api_posts.py`では次を確認します。
+[`tests/test_api_posts.py`](../../tests/test_api_posts.py)では次を確認します。
 
 - 注意種別を取得できる
 - 投稿を作成、一覧取得、詳細取得できる
@@ -66,7 +67,8 @@ APIテストは高速で、エラー原因を絞り込みやすいのが利点�
 
 E2EはEnd-to-Endの略で、利用者に近い形で最初から最後まで確認します。
 
-`e2e/conftest.py`はテスト用Flaskサーバーを空いているポートで起動します。
+[`e2e/conftest.py`](../../e2e/conftest.py)はテスト用Flaskサーバーを
+空いているポートで起動します。
 Playwrightはブラウザを開き、リンク、入力欄、ボタンを操作します。
 
 ```bash
@@ -105,7 +107,8 @@ uv run ruff check .
 
 ## 演習: APIテストを1件追加する
 
-`tests/test_api_posts.py`へ「投稿一覧が最初は空」のテストを一時的に追加します。
+[`tests/test_api_posts.py`](../../tests/test_api_posts.py)へ
+「投稿一覧が最初は空」のテストを一時的に追加します。
 
 ```python
 def test_get_posts_is_empty_at_first(client):

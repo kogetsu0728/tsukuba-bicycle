@@ -9,7 +9,7 @@
 
 ## 1. Flaskアプリを組み立てる
 
-`app/__init__.py`の`create_app()`が最初の中心です。
+[`app/__init__.py`](../../app/__init__.py)の`create_app()`が最初の中心です。
 
 ```text
 create_app()
@@ -26,7 +26,8 @@ HTML画面用の`pages`とJSON用の`api`に分けています。
 
 ## 2. URLからテンプレートへ
 
-ブラウザが`GET /`を送ると、`app/routes/pages.py`の次の関数が選ばれます。
+ブラウザが`GET /`を送ると、[`app/routes/pages.py`](../../app/routes/pages.py)の
+次の関数が選ばれます。
 
 ```python
 @bp.get("/")
@@ -38,7 +39,8 @@ def map_page():
 
 ## 3. テンプレート継承
 
-`map.html`は`base.html`を継承します。
+[`map.html`](../../app/templates/map.html)は
+[`base.html`](../../app/templates/base.html)を継承します。
 
 ```text
 base.html
@@ -57,18 +59,18 @@ Jinjaの`{% block content %}`は、子テンプレートが内容を差し込む
 
 ## 4. HTMLからJavaScriptへ
 
-`map.html`には次のような`data-*`属性があります。
+[`map.html`](../../app/templates/map.html)には次のような`data-*`属性があります。
 
 ```html
 <div id="map" data-posts-url="..."></div>
 ```
 
-`map.js`は`mapElement.dataset.postsUrl`で値を読み取ります。これにより、
+[`map.js`](../../app/static/js/map.js)は`mapElement.dataset.postsUrl`で値を読み取ります。これにより、
 Flaskが作ったAPIのURLをJavaScriptへ安全に渡せます。
 
 ## 5. APIからピンを表示する
 
-`map.js`の流れは次のとおりです。
+[`map.js`](../../app/static/js/map.js)の流れは次のとおりです。
 
 ```text
 loadPosts()
@@ -92,7 +94,8 @@ DBやAPIへ再問い合わせず、すでに取得した`allPosts`を絞り込�
 
 ## 演習: 地図画面の見出しを変更する
 
-`app/templates/map.html`の`<h1>地図</h1>`を`<h1>注意情報マップ</h1>`へ変更し、
+[`app/templates/map.html`](../../app/templates/map.html)の`<h1>地図</h1>`を
+`<h1>注意情報マップ</h1>`へ変更し、
 ブラウザを再読み込みしてください。
 
 **ヒント:** `--debug`で起動していれば、Python側の変更は自動反映されます。
@@ -107,7 +110,8 @@ DBやAPIへ再問い合わせず、すでに取得した`allPosts`を絞り込�
 
 - [ ] URLとPython関数の対応を説明できる
 - [ ] Blueprintの目的が分かる
-- [ ] `base.html`と`map.html`の関係が分かる
+- [ ] [`base.html`](../../app/templates/base.html)と
+      [`map.html`](../../app/templates/map.html)の関係が分かる
 - [ ] APIのJSONからピンが作られる流れを説明できる
 
 [前へ](03-project-structure.md) | [次へ: 投稿処理の流れ](05-post-flow.md)

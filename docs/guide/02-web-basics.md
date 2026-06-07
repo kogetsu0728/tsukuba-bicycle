@@ -54,17 +54,18 @@
 ### HTML
 
 見出し、入力欄、ボタンなど、ページの構造を作ります。
-このプロジェクトでは`app/templates/`にあります。
+このプロジェクトでは[`app/templates/`](../../app/templates/)にあります。
 
 ### CSS
 
 色、余白、文字サイズ、配置など、見た目を指定します。
-このプロジェクトでは`app/static/css/style.css`にあります。
+このプロジェクトでは
+[`app/static/css/style.css`](../../app/static/css/style.css)にあります。
 
 ### JavaScript
 
 ボタン操作、API通信、地図表示など、ブラウザ内の動きを作ります。
-このプロジェクトでは`app/static/js/`にあります。
+このプロジェクトでは[`app/static/js/`](../../app/static/js/)にあります。
 
 ## 5. APIとJSON
 

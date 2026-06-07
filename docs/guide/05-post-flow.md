@@ -22,8 +22,9 @@
 
 ## 2. 注意種別を読み込む
 
-`post_new.html`には空の`#caution-types`があります。ページ表示後、
-`post_form.js`が`GET /api/caution-types`を呼び、チェックボックスを作ります。
+[`post_new.html`](../../app/templates/post_new.html)には空の`#caution-types`があります。
+ページ表示後、[`post_form.js`](../../app/static/js/post_form.js)が
+`GET /api/caution-types`を呼び、チェックボックスを作ります。
 
 注意種別をHTMLへ直接重複して書かず、APIから取得するため、DB側のIDと一致します。
 
@@ -52,7 +53,7 @@ JavaScriptで`Content-Type`を手動指定していません。ブラウザが�
 
 ## 6. Flaskで入力を確認する
 
-`app/routes/api.py`の`parse_post_form()`は次を確認します。
+[`app/routes/api.py`](../../app/routes/api.py)の`parse_post_form()`は次を確認します。
 
 - 本文が空ではない
 - 注意種別が1つ以上ある
@@ -65,7 +66,7 @@ JavaScriptで`Content-Type`を手動指定していません。ブラウザが�
 ## 7. 写真を保存する
 
 写真の元ファイル名はそのまま使いません。`uuid4()`で重複しにくい名前を作り、
-`app/static/uploads/`へ保存します。
+[`app/static/uploads/`](../../app/static/uploads/)へ保存します。
 
 ```text
 画像本体: app/static/uploads/ランダムな名前.png

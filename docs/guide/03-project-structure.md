@@ -24,84 +24,87 @@ README.md             プロジェクトの入口
 AGENTS.md             開発ルール
 ```
 
-## 2. `app/`: アプリ本体
+## 2. [`app/`](../../app/): アプリ本体
 
-### `app/__init__.py`
+### [`app/__init__.py`](../../app/__init__.py)
 
 Flaskアプリを組み立てる入口です。`create_app()`は設定、保存先、DB、
 Blueprintを準備します。この作り方をApplication Factoryと呼びます。
 
-### `app/routes/pages.py`
+### [`app/routes/pages.py`](../../app/routes/pages.py)
 
-HTML画面を返します。例えば`/`にアクセスすると`map.html`を返します。
+HTML画面を返します。例えば`/`にアクセスすると
+[`map.html`](../../app/templates/map.html)を返します。
 
-### `app/routes/api.py`
+### [`app/routes/api.py`](../../app/routes/api.py)
 
 JSON APIを返します。入力確認、DB読み書き、写真保存も担当します。
 このプロジェクトで最も処理が多いファイルなので、最初から全部理解する必要はありません。
 
-### `app/db.py`と`app/schema.sql`
+### [`app/db.py`](../../app/db.py)と[`app/schema.sql`](../../app/schema.sql)
 
-`db.py`はSQLiteへの接続と初期化コマンドを管理します。
-`schema.sql`はテーブルの形と初期データを定義します。
+[`db.py`](../../app/db.py)はSQLiteへの接続と初期化コマンドを管理します。
+[`schema.sql`](../../app/schema.sql)はテーブルの形と初期データを定義します。
 
 ## 3. 画面関係
 
-### `app/templates/`
+### [`app/templates/`](../../app/templates/)
 
 FlaskがHTMLを生成するためのテンプレートです。
-`base.html`が共通の土台で、各画面がそれを継承します。
+[`base.html`](../../app/templates/base.html)が共通の土台で、各画面がそれを継承します。
 
-### `app/static/`
+### [`app/static/`](../../app/static/)
 
 Flaskで加工せず、そのままブラウザへ渡すファイルです。
 
-- `css/style.css`: 全画面の見た目
-- `js/map.js`: 地図とピン
-- `js/post_form.js`: GPS取得と投稿送信
-- `js/posts.js`: 投稿一覧
-- `js/post_detail.js`: 投稿詳細と写真拡大
-- `uploads/`: 投稿された画像
+- [`css/style.css`](../../app/static/css/style.css): 全画面の見た目
+- [`js/map.js`](../../app/static/js/map.js): 地図とピン
+- [`js/post_form.js`](../../app/static/js/post_form.js): GPS取得と投稿送信
+- [`js/posts.js`](../../app/static/js/posts.js): 投稿一覧
+- [`js/post_detail.js`](../../app/static/js/post_detail.js): 投稿詳細と写真拡大
+- [`uploads/`](../../app/static/uploads/): 投稿された画像
 
 ## 4. テスト関係
 
-- `tests/conftest.py`: テスト用アプリとクライアントを準備
-- `tests/test_db.py`: DB初期化を確認
-- `tests/test_api_posts.py`: APIの正常系とエラーを確認
-- `e2e/conftest.py`: テスト用Webサーバーを準備
-- `e2e/test_*.py`: Playwrightで実際のブラウザを操作
+- [`tests/conftest.py`](../../tests/conftest.py): テスト用アプリとクライアントを準備
+- [`tests/test_db.py`](../../tests/test_db.py): DB初期化を確認
+- [`tests/test_api_posts.py`](../../tests/test_api_posts.py): APIの正常系とエラーを確認
+- [`e2e/conftest.py`](../../e2e/conftest.py): テスト用Webサーバーを準備
+- [`e2e/test_map_screen.py`](../../e2e/test_map_screen.py)と
+  [`e2e/test_post_flow.py`](../../e2e/test_post_flow.py): Playwrightでブラウザを操作
 
 ## 5. Git管理されないファイル
 
-`.gitignore`には履歴へ含めないファイルが書かれています。
+[`.gitignore`](../../.gitignore)には履歴へ含めないファイルが書かれています。
 
 - `.venv/`: uvが作るPython環境
 - `instance/`: ローカルのDB
-- `app/static/uploads/*`: 利用者が投稿した画像
+- [`app/static/uploads/*`](../../app/static/uploads/): 利用者が投稿した画像
 - キャッシュ: Pythonやテストツールが自動生成する一時ファイル
 
 これらは別の環境で再作成できるか、個人の実行結果なのでGitへ入れません。
 
 ## 6. おすすめの読み順
 
-1. `app/routes/pages.py`でURLと画面の対応を見る
-2. `app/templates/map.html`で地図画面のHTMLを見る
-3. `app/static/js/map.js`でAPI通信を見る
-4. `app/routes/api.py`の`posts()`でAPIを見る
-5. `app/db.py`と`app/schema.sql`で保存方法を見る
+1. [`app/routes/pages.py`](../../app/routes/pages.py)でURLと画面の対応を見る
+2. [`app/templates/map.html`](../../app/templates/map.html)で地図画面のHTMLを見る
+3. [`app/static/js/map.js`](../../app/static/js/map.js)でAPI通信を見る
+4. [`app/routes/api.py`](../../app/routes/api.py)の`posts()`でAPIを見る
+5. [`app/db.py`](../../app/db.py)と[`app/schema.sql`](../../app/schema.sql)で保存方法を見る
 6. 対応するテストを読む
 
 ## 演習: URLを担当するファイルを探す
 
 `/posts/new`を開いたときに使われるPython、HTML、JavaScriptを探してください。
 
-**ヒント:** `pages.py`からテンプレート名を見つけ、テンプレート末尾の`script`を見ます。
+**ヒント:** [`pages.py`](../../app/routes/pages.py)からテンプレート名を見つけ、
+テンプレート末尾の`script`を見ます。
 
 **解答例:** 次の3ファイルです。
 
-1. `app/routes/pages.py`
-2. `app/templates/post_new.html`
-3. `app/static/js/post_form.js`
+1. [`app/routes/pages.py`](../../app/routes/pages.py)
+2. [`app/templates/post_new.html`](../../app/templates/post_new.html)
+3. [`app/static/js/post_form.js`](../../app/static/js/post_form.js)
 
 ファイルは変更していないため、元に戻す作業は不要です。
 

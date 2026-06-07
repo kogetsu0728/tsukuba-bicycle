@@ -36,7 +36,8 @@ pwd
 ```
 
 WindowsのPowerShellでは、`pwd`の代わりに`Get-Location`も使えます。
-`README.md`、`app/`、`pyproject.toml`が見える場所がルートです。
+[`README.md`](../../README.md)、[`app/`](../../app/)、
+[`pyproject.toml`](../../pyproject.toml)が見える場所がルートです。
 
 ## 3. 必要なソフトウェア
 
@@ -58,8 +59,10 @@ uv --version
 
 ## 4. 依存関係を準備する
 
-このプロジェクトが使うFlaskやpytestは`pyproject.toml`に書かれています。
-次のコマンドは、その内容と`uv.lock`に従って必要なライブラリを準備します。
+このプロジェクトが使うFlaskやpytestは
+[`pyproject.toml`](../../pyproject.toml)に書かれています。
+次のコマンドは、その内容と[`uv.lock`](../../uv.lock)に従って必要なライブラリを
+準備します。
 
 ```bash
 uv sync
@@ -75,7 +78,7 @@ uv run playwright install chromium
 ```
 
 OSによってPlaywrightのブラウザを導入できない場合でも、Google Chromeが
-入っていれば`./scripts/check.sh`がChromeを使用します。
+入っていれば[`./scripts/check.sh`](../../scripts/check.sh)がChromeを使用します。
 
 ## 5. DBを初期化する
 
@@ -83,7 +86,8 @@ OSによってPlaywrightのブラウザを導入できない場合でも、Googl
 uv run flask --app app init-db
 ```
 
-このコマンドは`app/schema.sql`を読み込み、`instance/app.sqlite`を作ります。
+このコマンドは[`app/schema.sql`](../../app/schema.sql)を読み込み、
+`instance/app.sqlite`を作ります。
 初期化すると既存テーブルを作り直すため、開発中の投稿データは消えます。
 
 ## 6. 開発サーバーを起動する

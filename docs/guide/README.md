@@ -53,6 +53,6 @@ Flask、HTTP、HTML、JavaScript、SQLite、pytestを初めて使うことを想
 - エラーは最初の行だけでなく、最後まで読む
 - 変更前に`git status`を実行する
 - 一度に多くの場所を変更しない
-- `./scripts/check.sh`で全体を確認する
+- [`./scripts/check.sh`](../../scripts/check.sh)で全体を確認する
 
 [次の章: 環境構築と起動](01-setup.md)

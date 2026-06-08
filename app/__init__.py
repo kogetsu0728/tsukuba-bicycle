@@ -7,6 +7,7 @@ from app.routes import api, pages
 
 
 def create_app(test_config=None):
+    """設定を読み込み、Flaskアプリを作成して返す。"""
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_mapping(
         DATABASE=str(Path(app.instance_path) / "app.sqlite"),

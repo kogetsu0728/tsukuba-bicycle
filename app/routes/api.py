@@ -14,6 +14,7 @@ ACTIVE_CAUTION_NAMES = ("水たまり", "危険", "通行止め")
 
 
 def posts_to_json(rows):
+    """複数の投稿データをAPIで返せる辞書の一覧に変換する。"""
     post_ids = [row["id"] for row in rows]
     cautions_by_post_id = fetch_cautions_by_post_id(post_ids)
     photos_by_post_id = fetch_photos_by_post_id(post_ids)
@@ -22,6 +23,7 @@ def posts_to_json(rows):
 
 
 def row_to_post(row, cautions_by_post_id=None, photos_by_post_id=None):
+    """1件の投稿データを注意種別と写真を含む辞書に変換する。"""
     cautions_by_post_id = cautions_by_post_id or {}
     photos_by_post_id = photos_by_post_id or {}
 
@@ -37,10 +39,12 @@ def row_to_post(row, cautions_by_post_id=None, photos_by_post_id=None):
 
 
 def placeholders(values):
+    """SQLのIN句で使う値の数に合わせて疑問符を並べる。"""
     return ",".join("?" for _ in values)
 
 
 def active_caution_order_sql():
+    """注意種別を画面に表示する順番を決めるSQLを返す。"""
     return """
         CASE name
             WHEN '水たまり' THEN 1
@@ -51,6 +55,7 @@ def active_caution_order_sql():
 
 
 def ensure_active_caution_types():
+    """現在使用する注意種別がデータベースに存在するようにする。"""
     db = get_db()
     for caution_name in ACTIVE_CAUTION_NAMES:
         db.execute(
@@ -61,6 +66,7 @@ def ensure_active_caution_types():
 
 
 def fetch_cautions_by_post_id(post_ids):
+    """投稿IDごとに注意種別名をまとめて取得する。"""
     if not post_ids:
         return {}
 
@@ -88,6 +94,7 @@ def fetch_cautions_by_post_id(post_ids):
 
 
 def fetch_photos_by_post_id(post_ids):
+    """投稿IDごとに写真のパスをまとめて取得する。"""
     if not post_ids:
         return {}
 
@@ -113,6 +120,7 @@ def fetch_photos_by_post_id(post_ids):
 
 
 def load_post(post_id):
+    """指定されたIDの投稿をAPI用の辞書として読み込む。"""
     row = get_db().execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
 
     if row is None:
@@ -122,6 +130,7 @@ def load_post(post_id):
 
 
 def find_existing_caution_ids(caution_ids):
+    """指定された注意種別IDのうち、現在使用できるIDを取得する。"""
     ensure_active_caution_types()
     rows = (
         get_db()
@@ -144,6 +153,7 @@ def find_existing_caution_ids(caution_ids):
 
 
 def validate_caution_ids(caution_type_ids):
+    """フォームから受け取った注意種別IDが正しいか確認する。"""
     try:
         caution_ids = [int(caution_id) for caution_id in caution_type_ids]
     except ValueError:
@@ -156,6 +166,7 @@ def validate_caution_ids(caution_type_ids):
 
 
 def save_photos(photos):
+    """アップロードされた写真を検証して保存し、保存先を返す。"""
     saved_photo_paths = []
 
     for photo in photos:
@@ -169,6 +180,7 @@ def save_photos(photos):
 
 
 def insert_post(body, latitude, longitude, caution_ids, photo_paths):
+    """投稿本体、注意種別、写真の情報をデータベースに保存する。"""
     db = get_db()
     posted_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     cursor = db.execute(
@@ -203,6 +215,7 @@ def insert_post(body, latitude, longitude, caution_ids, photo_paths):
 
 
 def parse_post_form():
+    """投稿フォームの入力値を取得して検証する。"""
     body = request.form.get("body", "").strip()
     caution_type_ids = request.form.getlist("caution_type_ids[]")
 
@@ -221,10 +234,12 @@ def parse_post_form():
 
 
 def allowed_file(filename):
+    """写真の拡張子がアップロード可能か確認する。"""
     return Path(filename).suffix.lower() in ALLOWED_EXTENSIONS
 
 
 def save_photo(file_storage):
+    """写真を重複しないファイル名でアップロード先に保存する。"""
     original_name = secure_filename(file_storage.filename)
     extension = Path(original_name).suffix.lower()
     filename = f"{uuid4().hex}{extension}"
@@ -235,6 +250,7 @@ def save_photo(file_storage):
 
 
 def parse_float(value, field_name):
+    """フォームの値を小数に変換し、失敗時は入力エラーにする。"""
     try:
         return float(value)
     except (TypeError, ValueError):
@@ -243,6 +259,7 @@ def parse_float(value, field_name):
 
 @bp.get("/caution-types")
 def caution_types():
+    """現在使用できる注意種別の一覧をJSONで返す。"""
     ensure_active_caution_types()
     rows = (
         get_db()
@@ -265,6 +282,7 @@ def caution_types():
 
 @bp.get("/posts")
 def posts():
+    """すべての投稿を新しい順にJSONで返す。"""
     rows = (
         get_db()
         .execute("SELECT * FROM posts ORDER BY posted_at DESC, id DESC")
@@ -275,6 +293,7 @@ def posts():
 
 @bp.get("/posts/<int:post_id>")
 def post_detail(post_id):
+    """指定された投稿をJSONで返し、存在しなければ404を返す。"""
     post = load_post(post_id)
 
     if post is None:
@@ -285,6 +304,7 @@ def post_detail(post_id):
 
 @bp.post("/posts")
 def create_post():
+    """投稿フォームを検証して新しい投稿を作成する。"""
     try:
         body, latitude, longitude, caution_ids, photo_paths = parse_post_form()
     except ValueError as error:

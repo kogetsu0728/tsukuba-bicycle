@@ -1,4 +1,5 @@
 def test_post_flow(page, live_server):
+    """画面から投稿すると地図に新しいピンが表示されることを確認する。"""
     page.context.set_geolocation({"latitude": 36.083, "longitude": 140.110})
     page.context.grant_permissions(["geolocation"], origin=live_server.url)
 

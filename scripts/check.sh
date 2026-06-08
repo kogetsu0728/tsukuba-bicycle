@@ -4,6 +4,7 @@ set -u
 
 failed_checks=()
 
+# 指定されたチェックを実行し、失敗した項目を一覧に記録する。
 run_check() {
     local check_name="$1"
     shift

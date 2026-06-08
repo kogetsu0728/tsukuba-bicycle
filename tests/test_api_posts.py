@@ -2,6 +2,7 @@ from io import BytesIO
 
 
 def test_get_caution_types(client):
+    """注意種別一覧APIが既定の注意種別を返すことを確認する。"""
     response = client.get("/api/caution-types")
 
     assert response.status_code == 200
@@ -9,6 +10,7 @@ def test_get_caution_types(client):
 
 
 def test_create_post(client):
+    """投稿作成APIで本文、位置、注意種別を保存できることを確認する。"""
     response = client.post(
         "/api/posts",
         data={
@@ -29,6 +31,7 @@ def test_create_post(client):
 
 
 def test_get_posts(client):
+    """投稿一覧APIが作成済みの投稿を返すことを確認する。"""
     client.post(
         "/api/posts",
         data={
@@ -49,6 +52,7 @@ def test_get_posts(client):
 
 
 def test_get_post_detail(client):
+    """投稿詳細APIが指定された投稿を返すことを確認する。"""
     create_response = client.post(
         "/api/posts",
         data={
@@ -67,6 +71,7 @@ def test_get_post_detail(client):
 
 
 def test_get_missing_post_returns_404(client):
+    """存在しない投稿の詳細APIが404を返すことを確認する。"""
     response = client.get("/api/posts/999")
 
     assert response.status_code == 404
@@ -74,6 +79,7 @@ def test_get_missing_post_returns_404(client):
 
 
 def test_create_post_with_photo_saves_path(client):
+    """写真付き投稿で保存した写真のパスが返ることを確認する。"""
     response = client.post(
         "/api/posts",
         data={
@@ -93,6 +99,7 @@ def test_create_post_with_photo_saves_path(client):
 
 
 def test_create_post_requires_body(client):
+    """本文が空の投稿を作成できないことを確認する。"""
     response = client.post(
         "/api/posts",
         data={

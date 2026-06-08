@@ -1,4 +1,5 @@
 def test_map_screen_loads_leaflet_layout(page, live_server):
+    """地図画面でLeafletのレイアウトが正しく読み込まれることを確認する。"""
     page.goto(live_server.url)
 
     page.locator(".leaflet-tile").first.wait_for()
@@ -15,6 +16,7 @@ def test_map_screen_loads_leaflet_layout(page, live_server):
 
 
 def test_map_legend_filters_markers(page, live_server):
+    """凡例を押すと対応する注意種別のピンだけが表示されることを確認する。"""
     page.request.post(
         f"{live_server.url}/api/posts",
         form={
@@ -53,6 +55,7 @@ def test_map_legend_filters_markers(page, live_server):
 
 
 def test_map_marker_uses_highest_caution_color(page, live_server):
+    """複数の注意種別があるピンで優先度の高い色が使われることを確認する。"""
     page.goto(live_server.url)
     page.evaluate(
         """

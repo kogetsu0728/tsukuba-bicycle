@@ -3,6 +3,7 @@ const message = document.querySelector("#detail-message");
 let photoDialog;
 let expandedPhoto;
 
+/** 指定されたタグ、文字、CSSクラスを持つHTML要素を作る。 */
 function createTextElement(tagName, text, className = "") {
   const element = document.createElement(tagName);
   element.textContent = text;
@@ -14,6 +15,7 @@ function createTextElement(tagName, text, className = "") {
   return element;
 }
 
+/** 投稿写真を表示し、クリックで拡大できるボタンを作る。 */
 function createPhoto(photoPath) {
   const button = document.createElement("button");
   button.className = "post-photo-button";
@@ -31,6 +33,7 @@ function createPhoto(photoPath) {
   return button;
 }
 
+/** 写真を拡大表示するダイアログを作り、画面に追加する。 */
 function createPhotoDialog() {
   photoDialog = document.createElement("div");
   photoDialog.className = "photo-dialog";
@@ -50,6 +53,8 @@ function createPhotoDialog() {
   document.body.append(photoDialog);
 
   closeButton.addEventListener("click", closePhotoDialog);
+
+  // 拡大写真の外側をクリックしたときもダイアログを閉じる。
   photoDialog.addEventListener("click", (event) => {
     if (event.target === photoDialog) {
       closePhotoDialog();
@@ -57,6 +62,7 @@ function createPhotoDialog() {
   });
 }
 
+/** 指定された写真をダイアログで拡大表示する。 */
 function openPhotoDialog(photoPath) {
   if (!photoDialog) {
     createPhotoDialog();
@@ -67,6 +73,7 @@ function openPhotoDialog(photoPath) {
   document.body.classList.add("has-photo-dialog");
 }
 
+/** 写真の拡大表示を閉じて元の画面に戻す。 */
 function closePhotoDialog() {
   if (!photoDialog) {
     return;
@@ -77,6 +84,7 @@ function closePhotoDialog() {
   document.body.classList.remove("has-photo-dialog");
 }
 
+/** 投稿の日時、注意種別、本文、写真を詳細画面に表示する。 */
 function renderPost(post) {
   const photoGrid = document.createElement("div");
   photoGrid.className = "photo-grid";
@@ -96,6 +104,7 @@ function renderPost(post) {
   );
 }
 
+/** 投稿詳細APIから投稿を取得して画面に表示する。 */
 async function loadPost() {
   const response = await fetch(detail.dataset.postUrl);
 
@@ -112,6 +121,7 @@ loadPost().catch(() => {
   message.textContent = "投稿を読み込めませんでした。";
 });
 
+// Escapeキーでも写真の拡大表示を閉じられるようにする。
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && photoDialog && !photoDialog.hidden) {
     closePhotoDialog();

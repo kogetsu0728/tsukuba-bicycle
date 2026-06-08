@@ -20,6 +20,7 @@ let allPosts = [];
 let selectedCaution = "";
 let markersLayer = L.layerGroup().addTo(map);
 
+/** 画面に表示する文字列をHTMLとして安全な形に変換する。 */
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -29,6 +30,7 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+/** 投稿の注意種別から地図ピンに付けるCSSクラスを決める。 */
 function markerClassName(post) {
   const markerCaution = markerCautionPriority.find((caution) =>
     post.cautions.includes(caution),
@@ -36,6 +38,7 @@ function markerClassName(post) {
   return cautionClassNames[markerCaution] || "caution-default";
 }
 
+/** 投稿の注意種別に合ったLeafletの地図ピンを作る。 */
 function createMarkerIcon(post) {
   return L.divIcon({
     className: `caution-marker ${markerClassName(post)}`,
@@ -49,6 +52,7 @@ function createMarkerIcon(post) {
   });
 }
 
+/** 選択中の注意種別に合う投稿だけを返す。 */
 function filteredPosts() {
   if (!selectedCaution) {
     return allPosts;
@@ -56,6 +60,7 @@ function filteredPosts() {
   return allPosts.filter((post) => post.cautions.includes(selectedCaution));
 }
 
+/** 投稿を地図ピンとして表示し、すべてのピンが見える範囲に地図を動かす。 */
 function renderPosts() {
   const posts = filteredPosts();
   markersLayer.clearLayers();
@@ -86,6 +91,7 @@ function renderPosts() {
   map.fitBounds(group.getBounds().pad(0.2));
 }
 
+/** 選択中の注意種別に合わせて凡例ボタンの見た目と状態を更新する。 */
 function updateLegendButtons() {
   legendButtons.forEach((button) => {
     const isActive = button.dataset.caution === selectedCaution;
@@ -94,6 +100,7 @@ function updateLegendButtons() {
   });
 }
 
+/** 投稿一覧APIから投稿を取得して地図に表示する。 */
 async function loadPosts() {
   const response = await fetch(mapElement.dataset.postsUrl);
   allPosts = await response.json();
@@ -102,6 +109,8 @@ async function loadPosts() {
 
 legendButtons.forEach((button) => {
   button.setAttribute("aria-pressed", "false");
+
+  // 同じ凡例をもう一度押したときは、絞り込みを解除する。
   button.addEventListener("click", () => {
     selectedCaution =
       selectedCaution === button.dataset.caution ? "" : button.dataset.caution;

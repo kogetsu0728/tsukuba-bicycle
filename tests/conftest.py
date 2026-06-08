@@ -6,6 +6,7 @@ from app.db import init_db
 
 @pytest.fixture()
 def app(tmp_path):
+    """テスト専用のデータベースと保存先を使うFlaskアプリを作る。"""
     upload_folder = tmp_path / "uploads"
     app = create_app(
         {
@@ -23,4 +24,5 @@ def app(tmp_path):
 
 @pytest.fixture()
 def client(app):
+    """テストからHTTPリクエストを送るためのクライアントを作る。"""
     return app.test_client()

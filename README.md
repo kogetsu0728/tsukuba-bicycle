@@ -14,6 +14,11 @@
 - 写真を添付する
 - 投稿の詳細を見る
 
+## ドキュメント
+
+このプロジェクトを使ってWebアプリ開発を学ぶための資料は
+[初心者向けスタートアップガイド](docs/guide/README.md)にあります。
+
 ## セットアップ
 
 事前にPython 3と[uv](https://docs.astral.sh/uv/)をインストールしてください。
@@ -22,7 +27,7 @@
 
 ```bash
 uv sync
-uv run playwright install
+uv run playwright install --with-deps
 ```
 
 次に、データベースを初期化します。

@@ -97,7 +97,7 @@ uv sync
 Playwright用のテストブラウザを追加で準備します。
 
 ```bash
-uv run playwright install chromium
+uv run playwright install --with-deps chromium
 ```
 
 利用しているWindows、macOS、Linuxの種類によってテストブラウザを導入できない

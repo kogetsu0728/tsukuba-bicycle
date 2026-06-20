@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}注意マップ{% endblock %}</title>
+    <title>{% block title %}危険まるわかりマップ{% endblock %}</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   </head>
@@ -12,7 +12,7 @@
       <a class="site-brand" href="{{ url_for('pages.map_page') }}">
         <span class="site-logo" aria-hidden="true">🚲</span>
         <span>
-          <span class="site-title">みんなの危険道シェア</span>
+          <span class="site-title">危険まるわかりマップ</span>
           <span class="site-subtitle">自転車で走る人のための情報共有マップ</span>
         </span>
       </a>

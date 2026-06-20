@@ -788,3 +788,17 @@ body.has-photo-dialog {
     border-radius: 8px;
     box-shadow: none;
   }
+
+  .postcount {
+      position: absolute;
+      bottom: calc(104px + env(safe-area-inset-bottom));
+      left: 16px;
+      z-index: 700;
+      margin: 0;
+      padding: 3px 10px;
+      text-align: left;
+      background: 
+  color-mix(in srgb, #ffffff, transparent 3%);
+      border: 1px solid #e1e5ea;
+      border-radius: 12px;
+  }

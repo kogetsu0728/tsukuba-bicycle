@@ -690,6 +690,12 @@ legend {
 }
 
 .map-page {
+  --map-control-inset: 16px;
+  --post-button-size: 78px;
+  --post-button-bottom: calc(126px + env(safe-area-inset-bottom));
+  --current-location-button-size: 50px;
+  --current-location-icon-size: 46px;
+
   position: relative;
   height: calc(100dvh - 65px);
   padding: 0;
@@ -709,8 +715,11 @@ body:has(.post-detail-page) .site-nav {
 
 .map-page .page-heading {
   position: fixed;
-  right: max(16px, calc((100vw - var(--app-width)) / 2 + 16px));
-  bottom: calc(126px + env(safe-area-inset-bottom));
+  right: max(
+    var(--map-control-inset),
+    calc((100vw - var(--app-width)) / 2 + var(--map-control-inset))
+  );
+  bottom: var(--post-button-bottom);
   z-index: 1100;
   margin: 0;
   pointer-events: none;
@@ -726,8 +735,8 @@ body:has(.post-detail-page) .site-nav {
 }
 
 .map-page .page-heading .button {
-  width: 78px;
-  height: 78px;
+  width: var(--post-button-size);
+  height: var(--post-button-size);
   padding: 0 10px;
   font-size: 42px;
   line-height: 1;
@@ -748,16 +757,18 @@ body:has(.post-detail-page) .site-nav {
 }
 
 
-.current-btn {
+.current-location-button {
   position: absolute;
-  right: 16px;
-  bottom: calc(220px + env(safe-area-inset-bottom));
-  z-index: 9999;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background-color: #ffffff !important;
-  border: none;
+  right: var(--map-control-inset);
+  bottom: calc(
+    var(--post-button-bottom) + var(--post-button-size) + var(--map-control-inset)
+  );
+  z-index: 1100;
+  width: var(--current-location-button-size);
+  height: var(--current-location-button-size);
+  border: 1px solid #e1e5ea;
+  border-radius: 14px;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -765,13 +776,10 @@ body:has(.post-detail-page) .site-nav {
   cursor: pointer;
 }
 
-.arrow {
-  width: 0;
-  height: 0;
-  border-left: 10px solid transparent;
-  border-right: 10px solid transparent;
-  border-bottom: 25px solid #4285F4;
-  transform: rotate(38deg);
+.current-location-icon {
+  width: var(--current-location-icon-size);
+  height: var(--current-location-icon-size);
+  color: var(--accent);
 }
 
 .map-legend {

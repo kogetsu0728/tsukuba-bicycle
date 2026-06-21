@@ -1,6 +1,7 @@
 const mapElement = document.querySelector("#map");
 const mapMessage = document.querySelector("#map-message");
 const legendButtons = document.querySelectorAll(".legend-item");
+const postCountElement = document.querySelector("#post-count");
 
 const map = L.map(mapElement).setView([36.083, 140.11], 13);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -65,6 +66,11 @@ function renderPosts() {
   markersLayer.clearLayers();
   mapMessage.textContent = "";
 
+  // 投稿件数を表示
+  postCountElement.textContent = selectedCaution
+    ? `${selectedCaution}: ${posts.length}件`
+    : `投稿: ${posts.length}件`;
+
   if (posts.length === 0) {
     mapMessage.textContent = selectedCaution
       ? `${selectedCaution}の投稿はありません。`
@@ -122,26 +128,22 @@ loadPosts().catch(() => {
   mapMessage.textContent = "投稿を読み込めませんでした。";
 });
 
-const btn = document.getElementById("currentLocationBtn");
+const currentLocationButton = document.getElementById("currentLocationBtn");
 
-btn.addEventListener("click", () => {
+currentLocationButton.addEventListener("click", () => {
   navigator.geolocation.getCurrentPosition(
     (position) => {
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
 
-      console.log("現在地:", lat, lng);
-
-      // 地図を動かす（Leaflet）
       map.setView([lat, lng], 20);
-
-      // マーカー表示
       L.marker([lat, lng])
-        .addTo(map)
+        .addTo(markersLayer)
+        .bindPopup("現在地")
+        .openPopup();
     },
-    (error) => {
-      alert("現在地を取得できません");
-      console.log(error);
+    () => {
+      mapMessage.textContent = "現在地を取得できませんでした。";
     }
   );
 });

@@ -27,7 +27,6 @@ instance/            開発用SQLite DB（Git管理外）
 pyproject.toml        Pythonプロジェクトとツールの設定
 uv.lock               ライブラリの正確なバージョン
 README.md             プロジェクトの入口
-AGENTS.md             開発ルール
 ```
 
 ## 2. [`app/`](../../app/): アプリ本体

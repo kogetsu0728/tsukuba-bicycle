@@ -6,6 +6,14 @@
 
 水たまり、危険、通行止めなどの注意情報を投稿し、ほかの人の投稿を地図で確認できます。
 
+## 動作イメージ
+
+<p>
+  <img src="docs/images/map-screen.png" alt="" width="30%">
+  <img src="docs/images/post-detail.png" alt="" width="30%">
+  <img src="docs/images/image-preview.png" alt="" width="30%">
+</p>
+
 ## できること
 
 - 地図上で危険情報を見る

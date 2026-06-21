@@ -4,26 +4,30 @@
 {% block page_class %}map-page{% endblock %}
 
 {% block content %}
-  <section class="page-heading">
-    <h1>地図</h1>
-    <a class="button" href="{{ url_for('pages.post_new') }}" aria-label="投稿する">+</a>
-  </section>
-  <div id="map" class="map" data-posts-url="{{ url_for('api.posts') }}"></div>
-  <div class="map-legend" aria-label="注意種別フィルター">
-    <button class="legend-item" type="button" data-caution="水たまり">
-      <span class="legend-color caution-puddle"></span>水たまり
-    </button>
-    <button class="legend-item" type="button" data-caution="危険">
-      <span class="legend-color caution-danger"></span>危険
-    </button>
-    <button class="legend-item" type="button" data-caution="通行止め">
-      <span class="legend-color caution-closed"></span>通行止め
-    </button>
-  </div>
-  <p id="map-message" class="message"></p>
+<section class="page-heading">
+  <h1>注意情報マップ</h1>
+  <a class="button" href="{{ url_for('pages.post_new') }}" aria-label="投稿する">+</a>
+</section>
+<div id="map" class="map" data-posts-url="{{ url_for('api.posts') }}"></div>
+<button id="currentLocationBtn" class="current-btn" aria-label="現在地に戻る">
+  <span class="arrow"></span>
+</button>
+<div class="map-legend" aria-label="注意種別フィルター">
+  <button class="legend-item" type="button" data-caution="水たまり">
+    <span class="legend-color caution-puddle"></span>水たまり
+  </button>
+  <button class="legend-item" type="button" data-caution="危険">
+    <span class="legend-color caution-danger"></span>危険
+  </button>
+  <button class="legend-item" type="button" data-caution="通行止め">
+    <span class="legend-color caution-closed"></span>通行止め
+  </button>
+</div>
+
+<p id="map-message" class="message"></p>
 {% endblock %}
 
 {% block scripts %}
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
 {% endblock %}

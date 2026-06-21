@@ -804,7 +804,16 @@ body:has(.post-detail-page) .site-nav {
   left: 16px;
   z-index: 700;
   margin: 0;
+  padding: 8px 12px;
   text-align: center;
+  background: color-mix(in srgb, #ffffff, transparent 3%);
+  border: 1px solid #e1e5ea;
+  border-radius: 12px;
+  box-shadow: 0 8px 18px rgb(15 23 42 / 14%);
+}
+
+.map-page .message:empty {
+  display: none;
 }
 
 .post-detail {

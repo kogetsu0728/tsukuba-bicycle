@@ -131,6 +131,11 @@ loadPosts().catch(() => {
 const currentLocationButton = document.getElementById("currentLocationBtn");
 
 currentLocationButton.addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    mapMessage.textContent = "現在地を取得できませんでした。";
+    return;
+  }
+
   navigator.geolocation.getCurrentPosition(
     (position) => {
       const lat = position.coords.latitude;

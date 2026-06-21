@@ -137,10 +137,6 @@ currentLocationButton.addEventListener("click", () => {
       const lng = position.coords.longitude;
 
       map.setView([lat, lng], 20);
-      L.marker([lat, lng])
-        .addTo(markersLayer)
-        .bindPopup("現在地")
-        .openPopup();
     },
     () => {
       mapMessage.textContent = "現在地を取得できませんでした。";

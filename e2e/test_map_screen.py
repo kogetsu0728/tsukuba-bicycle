@@ -15,6 +15,23 @@ def test_map_screen_loads_leaflet_layout(page, live_server):
     assert pane_position == "absolute"
 
 
+def test_current_location_shows_error_without_geolocation(page, live_server):
+    """Geolocation APIが使えない場合にエラーを表示することを確認する。"""
+    page.add_init_script(
+        """
+        Object.defineProperty(navigator, "geolocation", {
+          configurable: true,
+          value: undefined,
+        });
+        """
+    )
+    page.goto(live_server.url)
+
+    page.get_by_role("button", name="現在地に戻る").click()
+
+    assert page.locator("#map-message").inner_text() == "現在地を取得できませんでした。"
+
+
 def test_map_legend_filters_markers(page, live_server):
     """凡例を押すと対応する注意種別のピンだけが表示されることを確認する。"""
     page.request.post(

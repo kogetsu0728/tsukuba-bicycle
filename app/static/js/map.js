@@ -4,7 +4,6 @@ const legendButtons = document.querySelectorAll(".legend-item");
 const postCountElement = document.querySelector("#post-count");
 
 const map = L.map(mapElement).setView([36.083, 140.11], 13);
-
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
   attribution: "&copy; OpenStreetMap contributors",
@@ -127,4 +126,25 @@ legendButtons.forEach((button) => {
 
 loadPosts().catch(() => {
   mapMessage.textContent = "投稿を読み込めませんでした。";
+});
+
+const currentLocationButton = document.getElementById("currentLocationBtn");
+
+currentLocationButton.addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    mapMessage.textContent = "現在地を取得できませんでした。";
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      map.setView([lat, lng], 20);
+    },
+    () => {
+      mapMessage.textContent = "現在地を取得できませんでした。";
+    }
+  );
 });
